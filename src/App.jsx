@@ -40,7 +40,6 @@ const TermsOfUse = lazy(() => import('pages/backOffice/termsOfUse'));
 const Contact = lazy(() => import('pages/front/contact'));
 const EventCalendarList = lazy(() => import('pages/backOffice/eventCalendar/eventCalendarList'));
 const EventCalendarDetails = lazy(() => import('pages/backOffice/eventCalendar/eventCalendarDetails'));
-const ParticipantList = lazy(() => import('pages/backOffice/event/participantList'));
 const ReportList = lazy(() => import('pages/backOffice/report'));
 const InviteAccept = lazy(() => import('pages/front/inviteAccept'));
 const Operations = lazy(() => import('pages/backOffice/operations'));
@@ -79,7 +78,6 @@ function App() {
             {/* Back office at the root; utils BACK_OFFICE_PATHS must list every path here. */}
             <Route element={<BackOfficeLayout />}>
               <Route path="eventList" element={<EventList />} />
-              <Route path="participantList/:id" element={<ParticipantList />} />
               <Route path="dashboard" element={<Dashboard />} />
               <Route path="eventStats" element={<EventStats />} />
               <Route path="setting" element={<Setting />} />
