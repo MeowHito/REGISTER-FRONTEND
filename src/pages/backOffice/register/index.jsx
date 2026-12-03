@@ -10,13 +10,21 @@ import {
   AlertLoading,
 } from "components/alert";
 import Swal from "sweetalert2";
-import { LockOutlined, MailOutlined } from "@ant-design/icons";
+import { LockOutlined, MailOutlined, PlusOutlined } from "@ant-design/icons";
 import { MdDirectionsRun, MdOutlineEventAvailable } from "react-icons/md";
 import masterService from "services/master.services";
 import AuthLayout, { AuthHeading, AuthSwitchLink } from "components/authLayout";
+import OrganizerTaxFields from "components/organizerTaxFields";
+import { TAX_FIELDS, hasTaxValues } from "components/organizerTaxFields/taxFields";
+import ProvinceSelector from "components/provinceSelector";
 import { useQueryClient } from "@tanstack/react-query";
 
 const preloadLogin = () => import("pages/backOffice/login");
+
+// Optional organizer details: tax address plus tax / bank fields.
+const ADDRESS_FIELDS = ["address", "province", "amphoe", "district", "zipcode"];
+const pickOrganizerExtras = (values) =>
+  Object.fromEntries([...ADDRESS_FIELDS, ...TAX_FIELDS].map((k) => [k, values?.[k] || undefined]));
 
 function Register({ organizerMode = false }) {
   const { t } = useTranslation();
@@ -26,6 +34,8 @@ function Register({ organizerMode = false }) {
   const [role, setRole] = useState(organizerMode ? "organizer" : "guest");
   const [fromSocialLogin, setFromSocialLogin] = useState(false);
   const [socialEmail, setSocialEmail] = useState("");
+  // The optional tax section opens on demand and then stays open, so nothing it validates is hidden.
+  const [taxOpen, setTaxOpen] = useState(false);
 
   useEffect(() => {
     const storedData = sessionStorage.getItem("registerData");
@@ -45,6 +55,7 @@ function Register({ organizerMode = false }) {
     if (storedData) {
       const initialData = JSON.parse(storedData);
       form.setFieldsValue(initialData);
+      if (hasTaxValues(initialData) || ADDRESS_FIELDS.some((k) => initialData?.[k])) setTaxOpen(true);
     } else if (storedFromSocialLogin) {
       form.setFieldsValue({ email: storedEmail });
     }
@@ -143,6 +154,7 @@ function Register({ organizerMode = false }) {
         firstName: values.firstName,
         lastName: values.lastName,
         companyName: values.companyName,
+        ...(role === "organizer" ? pickOrganizerExtras(values) : {}),
         role,
         fromSocialLogin: true,
       };
@@ -154,6 +166,8 @@ function Register({ organizerMode = false }) {
         return;
       }
       const postData = { ...values, role, fromSocialLogin: false };
+      // A runner never sends the organizer-only extras, even if they were typed before switching.
+      if (role !== "organizer") Object.keys(pickOrganizerExtras()).forEach((k) => delete postData[k]);
       sessionStorage.setItem("registerData", JSON.stringify(postData));
       postRegister({ values: postData });
     }
@@ -296,6 +310,48 @@ function Register({ organizerMode = false }) {
               />
             </CommonForm.Item>
           </div>
+        )}
+
+        {isOrganizer && (
+          <section className="auth-optional" aria-labelledby="register-tax-title">
+            {taxOpen ? (
+              <header className="auth-optional__head">
+                <h2 id="register-tax-title" className="auth-optional__title">{t("back.organizerTax.sectionTitle")}</h2>
+                <p className="auth-optional__hint">{t("back.organizerTax.optionalHint")}</p>
+              </header>
+            ) : (
+              <button
+                type="button"
+                id="register-tax-title"
+                className="auth-optional__toggle"
+                aria-expanded={false}
+                onClick={() => setTaxOpen(true)}
+              >
+                <PlusOutlined aria-hidden="true" />
+                <span className="flex flex-col items-start text-left">
+                  <span className="auth-optional__title">{t("back.organizerTax.optionalToggle")}</span>
+                  <span className="auth-optional__hint">{t("back.organizerTax.optionalHint")}</span>
+                </span>
+              </button>
+            )}
+
+            {taxOpen && (
+              <div className="auth-optional__body">
+                <CommonForm.Item name="address" label={t("back.organizerTax.address")}>
+                  <Input size="large" placeholder={t("back.organizerTax.addressPlaceholder")} autoComplete="street-address" />
+                </CommonForm.Item>
+                <div className="mb-4">
+                  <ProvinceSelector
+                    form={form}
+                    rowGutter={[16, 12]}
+                    colProps={{ xs: 24, sm: 12 }}
+                    valueMode={{ province: "nameTh", amphoe: "nameTh", district: "nameTh" }}
+                  />
+                </div>
+                <OrganizerTaxFields form={form} variant="plain" />
+              </div>
+            )}
+          </section>
         )}
 
         <CommonForm.Item

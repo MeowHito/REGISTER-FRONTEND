@@ -257,6 +257,59 @@
   word-break: break-word;
 }
 
+/* Optional organizer section on the register form (tax and payout details) */
+.auth-optional {
+  margin: 4px 0 16px;
+  border: 1px dashed var(--auth-outline-variant);
+  border-radius: 8px;
+}
+.auth-optional__toggle,
+.auth-optional__head {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+}
+.auth-optional__head {
+  flex-direction: column;
+  gap: 2px;
+  border-bottom: 1px solid var(--auth-outline-variant);
+}
+.auth-optional__toggle {
+  align-items: center;
+  min-height: 44px;
+  border-radius: 8px;
+  color: var(--auth-primary);
+  background: transparent;
+  cursor: pointer;
+}
+.auth-optional__toggle:hover {
+  background: var(--auth-surface-low);
+}
+.auth-optional__toggle:focus-visible {
+  outline: 2px solid var(--auth-primary);
+  outline-offset: 2px;
+}
+.auth-optional__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--auth-ink);
+}
+.auth-optional__toggle .auth-optional__title {
+  color: var(--auth-primary);
+}
+.auth-optional__hint {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--auth-ink-variant);
+}
+.auth-optional__body {
+  padding: 16px 14px 0;
+}
+
 /* ---------- Login <-> register side swap ----------
    The panel is 5/12 of the width and the form column 7/12, so starting the panel
    140% (7/5) of its own width away, and the form 71.43% (5/7) of its own width the

@@ -13,6 +13,8 @@ import { useTranslation } from "react-i18next";
 import _ from "lodash";
 import "./provinceSelector.css";
 
+const DEFAULT_COL = { xs: 24, sm: 12, md: 6 };
+
 const ProvinceSelector = ({
   form,
   basePath = [],
@@ -25,6 +27,8 @@ const ProvinceSelector = ({
   compact = false,
   valueMode = {},
   required = false,
+  // Column spans for each of the four fields; narrow forms pass { xs: 24, sm: 12 } for a 2x2 grid.
+  colProps = DEFAULT_COL,
 }) => {
   const { t, i18n } = useTranslation();
   const nameKey = i18n.language === "th" ? "nameTh" : "nameEn";
@@ -343,7 +347,7 @@ const ProvinceSelector = ({
       {cascadeBar}
 
       <Row gutter={rowGutter} className="ps-fields">
-        <Col xs={24} sm={12} md={6}>
+        <Col {...colProps}>
           <div className={`ps-field-wrap ${selectedZipcode ? "ps-filled" : ""}`}>
             <div className="ps-step-num">1</div>
             <CommonForm.Item
@@ -368,7 +372,7 @@ const ProvinceSelector = ({
           </div>
         </Col>
 
-        <Col xs={24} sm={12} md={6}>
+        <Col {...colProps}>
           <div className={`ps-field-wrap ${selectedProvince ? "ps-filled" : ""} ${!selectedProvince && !selectedZipcode ? "ps-waiting" : ""}`}>
             <div className="ps-step-num">2</div>
             <CommonForm.Item
@@ -397,7 +401,7 @@ const ProvinceSelector = ({
           </div>
         </Col>
 
-        <Col xs={24} sm={12} md={6}>
+        <Col {...colProps}>
           <div className={`ps-field-wrap ${selectedAmphoe ? "ps-filled" : ""} ${!selectedProvince ? "ps-locked" : ""}`}>
             <div className="ps-step-num">3</div>
             <CommonForm.Item
@@ -426,7 +430,7 @@ const ProvinceSelector = ({
           </div>
         </Col>
 
-        <Col xs={24} sm={12} md={6}>
+        <Col {...colProps}>
           <div className={`ps-field-wrap ${selectedDistrict ? "ps-filled" : ""} ${!selectedAmphoe ? "ps-locked" : ""}`}>
             <div className="ps-step-num">4</div>
             <CommonForm.Item

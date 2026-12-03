@@ -1,5 +1,6 @@
 import { Button, Checkbox, Col, notification, Row, Spin, Switch } from "antd";
 import {
+  BankOutlined,
   CarOutlined,
   ContactsOutlined,
   EnvironmentOutlined,
@@ -19,6 +20,8 @@ import { useDispatch } from "react-redux";
 import { PROFILE_LOADING } from "store/reducers/profileSlice";
 import { AlertError, AlertConfirm } from "components/alert";
 import SectionCard from "components/sectionCard";
+import OrganizerTaxFields from "components/organizerTaxFields";
+import { taxPayload } from "components/organizerTaxFields/taxFields";
 import StickyActionBar from "components/stickyActionBar";
 import { errorToMessage } from "hooks/functions/errorToMessage";
 import { onUploadFile } from "hooks/onUploadFile";
@@ -179,6 +182,7 @@ function Profile() {
         prefixPath: prefix,
         signatureUrl: fileSignature,
         isApprover: !(values?.tranferApprover || values?.approverId === null || !me?.isApprover),
+        ...(roleUser === "organizer" ? taxPayload(values) : {}),
       };
       updateUserProfile(payload);
     };
@@ -457,6 +461,17 @@ function Profile() {
               valueMode={{ province: "nameTh", amphoe: "nameTh", district: "nameTh" }}
             />
           </SectionCard>
+
+          {roleUser === "organizer" && (
+            <SectionCard
+              icon={<BankOutlined />}
+              tone="indigo"
+              title={t("back.organizerTax.sectionTitle")}
+              description={t("back.organizerTax.sectionDesc")}
+            >
+              <OrganizerTaxFields form={form} gutter={gutter} />
+            </SectionCard>
+          )}
 
           <SectionCard
             icon={<CarOutlined />}

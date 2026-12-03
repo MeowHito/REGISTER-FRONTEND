@@ -1,4 +1,4 @@
-import { CheckCircleOutlined, EditOutlined, PlusOutlined, SearchOutlined, StopOutlined } from '@ant-design/icons';
+import { CheckCircleOutlined, EditOutlined, FileExcelOutlined, PlusOutlined, SearchOutlined, StopOutlined } from '@ant-design/icons';
 import { Button, Image, Input, Popover, Segmented, Space, Spin, Switch, Table, Tag } from 'antd';
 import { NOT_FOUND_IMG } from 'assets';
 import UseModalHook from 'hooks/useModalHook';
@@ -16,6 +16,7 @@ import { bloodGroupOption } from "constants/options/bloodGroupOption";
 import ResetPassword from './resetPassword';
 import UserProfile from './userProfile';
 import RoleSelect from './roleSelect';
+import TaxExport from './taxExport';
 
 function UserSetting() {
   const { t } = useTranslation();
@@ -36,6 +37,7 @@ function UserSetting() {
   const [editResetPassword, setEditResetPassword] = useState(null);
   const [editUserProfile, setEditUserProfile] = useState(null);
   const [nationalityOption, setNationalityOption] = useState([]);
+  const [taxExportOpen, setTaxExportOpen] = useState(false);
 
   const {
     open: openCreateUser,
@@ -407,6 +409,10 @@ function UserSetting() {
             {t("back.setting.user.home.allUsers")}
             <span className="ml-2 text-[#6e6e73] font-normal tabular-nums">({totalData || 0})</span>
           </div>
+          <div className="flex flex-wrap items-center gap-2">
+          <Button icon={<FileExcelOutlined />} onClick={() => setTaxExportOpen(true)}>
+            {t("back.organizerTax.exportButton")}
+          </Button>
           <Button
             type="primary"
             className="center"
@@ -419,6 +425,7 @@ function UserSetting() {
           >
             {t("back.setting.user.home.buttonUser")}
           </Button>
+          </div>
         </div>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="max-w-full overflow-x-auto">
@@ -488,6 +495,7 @@ function UserSetting() {
         refetch={refetchUser}
         mode={mode}
       />
+      <TaxExport open={taxExportOpen} onClose={() => setTaxExportOpen(false)} />
       <UserProfile
         data={editUserProfile}
         open={openCreateUserProfile}

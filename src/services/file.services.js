@@ -174,6 +174,19 @@ const fileService = {
       }
     });
   },
+  /** Admin: organizers' tax / bank details with the money paid in [startDate, endDate]. */
+  useMutationDownloadOrganizerTaxExcel() {
+    return useMutation({
+      mutationFn: async ({ startDate, endDate }) => {
+        const path = `/api/file/exportOrganizerTaxExcel`;
+        const response = await createRequest.get(path, { params: { startDate, endDate }, responseType: 'blob' });
+        if (response.headers["content-type"] === "application/json") {
+          throw new Error("export failed");
+        }
+        fileDownload(response.data, getFileName(response.headers));
+      }
+    });
+  },
   useMutationDownloadSummaryRevenueDetailExcel() {
     return useMutation({
       mutationFn: async ({ id, startDate, endDate }) => {

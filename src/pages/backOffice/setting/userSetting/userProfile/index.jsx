@@ -9,6 +9,8 @@ import dayjs from 'dayjs';
 import PhoneInput from 'components/phoneInput';
 import FloatingLabel from 'components/floatingLabel';
 import ProvinceSelector from 'components/provinceSelector';
+import OrganizerTaxFields from 'components/organizerTaxFields';
+import { taxPayload } from 'components/organizerTaxFields/taxFields';
 import { validateIDCard } from 'utils/validate';
 import { toStartOfDayISO } from 'utils/format';
 import { useMediaQuery } from 'react-responsive';
@@ -25,6 +27,7 @@ const UserProfile = ({ data, open, onCancel, refetch, nationalityOption, isLoadi
     const { data: userProfileData, refetch: refetchUserProfile, isFetching } = backOfficeServices.useQueryGetUserById({
         id: data?.id
     });
+    const isOrganizer = userProfileData?.role?.roleType === "organizer";
 
     useEffect(() => {
         if (userProfileData) {
@@ -75,6 +78,7 @@ const UserProfile = ({ data, open, onCancel, refetch, nationalityOption, isLoadi
                         ...userProfileData,
                         ...values,
                         birthDate: toStartOfDayISO(values?.birthDate),
+                        ...(isOrganizer ? taxPayload(values) : {}),
                     };
                     await updateUserProfile(isUpdate);
                 } catch (err) {
@@ -299,7 +303,15 @@ const UserProfile = ({ data, open, onCancel, refetch, nationalityOption, isLoadi
                                     amphoe: t("back.setting.user.form.amphoe"),
                                     district: t("back.setting.user.form.district"),
                                 }}
+                                valueMode={{ province: "nameTh", amphoe: "nameTh", district: "nameTh" }}
                             />
+                            {isOrganizer && (
+                                <>
+                                    <div className="text-xl font-semibold mt-6 mb-1">{t("back.organizerTax.sectionTitle")}</div>
+                                    <p className="text-sm text-[#6e6e73] mb-3">{t("back.organizerTax.sectionDesc")}</p>
+                                    <OrganizerTaxFields form={form} gutter={rowGutter} />
+                                </>
+                            )}
                             <div className="text-xl font-semibold mb-3">{t("back.setting.user.form.titleShippingAddress")}</div>
                             <CommonForm.Item name="shippingAddress">
                                 <FloatingLabel size="large" label={t("back.setting.user.form.shippingAddress")} />
@@ -320,6 +332,7 @@ const UserProfile = ({ data, open, onCancel, refetch, nationalityOption, isLoadi
                                     amphoe: t("back.setting.user.form.shippingAmphoe"),
                                     district: t("back.setting.user.form.shippingDistrict"),
                                 }}
+                                valueMode={{ province: "nameTh", amphoe: "nameTh", district: "nameTh" }}
                             />
                         </div>
                     </CommonForm>
