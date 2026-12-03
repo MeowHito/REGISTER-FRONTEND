@@ -325,7 +325,7 @@ const EventCalendar = () => {
               />
             </div>
             <div className="col-span-1 md:col-span-1">
-              <Button type="primary" block className="!rounded-lg !shadow-sm" onClick={handleSearch}>
+              <Button type="primary" block className="!rounded-lg !shadow-sm !bg-brand hover:!bg-brand-dark" onClick={handleSearch}>
                 {t("general.search")}
               </Button>
             </div>
@@ -364,17 +364,17 @@ const EventCalendar = () => {
         </section>
 
         {/* Submit-your-race CTA: one slim strip right under the filters */}
-        <div className="rounded-xl bg-gradient-to-r from-blue-700 via-indigo-600 to-blue-800 text-white px-4 py-3 sm:px-5 shadow-sm mb-5 md:mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+        <div className="rounded-xl brand-strip text-white px-4 py-3 sm:px-5 shadow-sm mb-5 md:mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
           <div className="min-w-0 leading-snug">
-            <p className="text-[11px] uppercase tracking-wide text-blue-200 m-0">{t("front.event.ctaEyebrow")}</p>
+            <p className="text-[11px] uppercase tracking-wide text-slate-300 m-0">{t("front.event.ctaEyebrow")}</p>
             <p className="text-base font-bold text-white m-0">{t("front.event.ctaTitle")}</p>
-            <p className="text-xs text-blue-100 m-0 mt-0.5">{t("front.event.ctaText")}</p>
+            <p className="text-xs text-slate-300 m-0 mt-0.5">{t("front.event.ctaText")}</p>
           </div>
           <Button
             icon={<PlusOutlined />}
             onClick={handleOpenForm}
             loading={isSubmitting}
-            className="!rounded-lg !font-semibold !text-blue-700 !border-0 !shadow-sm shrink-0 self-start sm:self-auto"
+            className="!rounded-lg !font-semibold !text-brand !border-0 !shadow-sm shrink-0 self-start sm:self-auto"
           >
             {t("front.event.ctaButton")}
           </Button>
