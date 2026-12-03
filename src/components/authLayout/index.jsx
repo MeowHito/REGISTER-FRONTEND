@@ -141,11 +141,12 @@ export default function AuthLayout({ panel = "runner", panelSide = "left", onHom
 }
 
 /** Page heading + subtitle used at the top of every auth form. */
-export function AuthHeading({ title, subtitle }) {
+export function AuthHeading({ title, subtitle, subtitleOnPhone = true }) {
   return (
     <header className="flex flex-col gap-1.5">
       <h1 className="auth-title">{title}</h1>
-      {subtitle && <p className="auth-subtitle">{subtitle}</p>}
+      {/* subtitleOnPhone=false: desktop only (below lg the layout is the phone one) */}
+      {subtitle && <p className={`auth-subtitle ${subtitleOnPhone ? "" : "hidden lg:block"}`}>{subtitle}</p>}
     </header>
   );
 }

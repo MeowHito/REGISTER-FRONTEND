@@ -72,6 +72,7 @@ function Login({ organizerMode = false }) {
       <AuthHeading
         title={organizerMode ? t("back.auth.organizerLoginTitle") : t("back.login.login")}
         subtitle={organizerMode ? t("back.auth.organizerLoginSubtitle") : t("back.auth.loginSubtitle")}
+        subtitleOnPhone={false}
       />
 
       {/* A real form so "Go"/Enter on the phone keyboard logs in. */}
