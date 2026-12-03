@@ -16,7 +16,9 @@ const TermsOfUse = () => {
 
 
   const handleClose = () => {
-    navigate("/register");
+    // Set by the register page when it links here, so an organizer goes back to /organizer/register.
+    const back = sessionStorage.getItem("registerReturn");
+    navigate(back === "/organizer/register" ? back : "/register");
   };
 
   return (

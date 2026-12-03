@@ -1,0 +1,246 @@
+/* Login / register / forgot / reset — design from stitch_component_redesign_project. */
+.auth-shell {
+  --auth-primary: #003ec7;
+  --auth-ink: #18181b;
+  --auth-ink-variant: #5a5a5a;
+  --auth-outline: #71717a;
+  --auth-outline-variant: #e2e8f0;
+  --auth-surface-low: #f1f5f9;
+  --auth-panel: #0f172a;
+  background: #fff;
+  color: var(--auth-ink);
+}
+
+/* ---------- Dark editorial panel ---------- */
+/* No `position` here: it would override Tailwind's lg:sticky on the element. */
+.auth-panel {
+  overflow: hidden;
+  background: var(--auth-panel);
+  color: #fff;
+}
+.auth-panel__bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 80% at 85% 10%, rgba(0, 62, 199, 0.55) 0%, rgba(0, 62, 199, 0) 60%),
+    radial-gradient(90% 60% at 0% 100%, rgba(15, 118, 110, 0.35) 0%, rgba(15, 118, 110, 0) 65%),
+    linear-gradient(180deg, #0f172a 0%, #0b1224 100%);
+}
+.auth-panel__tagline {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.2px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.8);
+}
+.auth-panel__title {
+  margin: 0;
+  font-size: 40px;
+  line-height: 52px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  color: #fff;
+  text-wrap: balance;
+}
+.auth-panel__text {
+  margin: 0;
+  font-size: 16px;
+  line-height: 26px;
+  color: #e2e8f0;
+  text-wrap: pretty;
+}
+.auth-panel__highlights {
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+/* Kanit (already loaded) rather than a mono web font: no extra render-blocking request. */
+.auth-panel__hl-value {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  font-variant-numeric: tabular-nums;
+  color: #dbeafe;
+}
+.auth-panel__hl-label {
+  font-size: 12px;
+  line-height: 18px;
+  color: #e2e8f0;
+}
+
+/* ---------- Form column ---------- */
+.auth-main {
+  background: #fff;
+  min-width: 0;
+}
+.auth-mobile-header {
+  border-bottom: 1px solid var(--auth-outline-variant);
+}
+.auth-home-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: var(--auth-surface-low);
+  color: var(--auth-ink) !important;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  transition: background-color 120ms ease-out;
+}
+.auth-home-btn:hover {
+  background: var(--auth-outline-variant);
+}
+.auth-home-btn--compact {
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+.auth-footer {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--auth-outline);
+}
+
+.auth-title {
+  margin: 0;
+  font-size: 28px;
+  line-height: 38px;
+  font-weight: 500;
+  letter-spacing: -0.25px;
+  color: var(--auth-ink);
+  text-wrap: balance;
+}
+.auth-subtitle {
+  margin: 0;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--auth-ink-variant);
+  text-wrap: pretty;
+}
+.auth-link {
+  color: var(--auth-primary) !important;
+  font-weight: 500;
+}
+/* main.css strips underlines from every <a>; this one is meant to keep it. */
+.auth-shell a.auth-link--underline {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.auth-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.auth-switch {
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--auth-ink-variant);
+}
+.auth-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--auth-ink);
+}
+.auth-shell .ant-form-item-label > label {
+  font-weight: 500;
+  color: var(--auth-ink);
+}
+/* Room between a field's error and the next label / the submit button. */
+.auth-shell .ant-form-item-explain {
+  padding: 4px 0 10px;
+  font-size: 13px;
+  line-height: 18px;
+  text-wrap: pretty;
+}
+.auth-shell .ant-input-prefix {
+  color: var(--auth-outline);
+  font-size: 18px;
+  margin-inline-end: 8px;
+}
+/* App.css pins checkbox rows to 32px; the terms line wraps on phones. */
+.auth-shell .ant-form-item-control-input-content .ant-checkbox-wrapper {
+  height: auto !important;
+  align-items: flex-start;
+  color: var(--auth-ink-variant);
+}
+.auth-shell .ant-checkbox {
+  margin-top: 3px;
+  align-self: flex-start;
+}
+.auth-error {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 18px;
+  color: #ba1a1a;
+}
+
+/* "or sign in with" divider */
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--auth-outline);
+}
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--auth-outline-variant);
+}
+
+/* Runner / organizer segmented switch */
+.auth-roles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--auth-surface-low);
+  border: 1px solid var(--auth-outline-variant);
+}
+.auth-role {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--auth-ink-variant);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 120ms ease-out, background-color 120ms ease-out;
+}
+.auth-role:hover {
+  color: var(--auth-ink);
+}
+.auth-role[aria-selected="true"] {
+  background: #fff;
+  border-color: var(--auth-outline-variant);
+  color: var(--auth-primary);
+  font-weight: 600;
+}
+.auth-role:focus-visible,
+.auth-social-btn:focus-visible,
+.auth-home-btn:focus-visible {
+  outline: 2px solid var(--auth-primary);
+  outline-offset: 2px;
+}
+
+/* Note shown when finishing a Google/LINE/Facebook signup */
+.auth-note {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #dbeafe;
+  color: #002b8c;
+  font-size: 14px;
+  line-height: 22px;
+  word-break: break-word;
+}

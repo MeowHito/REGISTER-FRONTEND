@@ -1,9 +1,13 @@
 import { COLOR } from "constants/color";
-import { isBackOfficePath } from "utils";
+import { AUTH_PRIMARY, isAuthPath, isBackOfficePath } from "utils";
 
 // The back office ("Console") uses its own blue and a neutral cancel button.
 const inBackOffice = () => isBackOfficePath(globalThis.location?.pathname);
-const confirmColor = () => (inBackOffice() ? "#0071e3" : COLOR.primary);
+const confirmColor = () => {
+  if (inBackOffice()) return "#0071e3";
+  if (isAuthPath(globalThis.location?.pathname)) return AUTH_PRIMARY;
+  return COLOR.primary;
+};
 const cancelColor = () => (inBackOffice() ? "#8e8e93" : "#d33");
 import Swal from "sweetalert2";
 

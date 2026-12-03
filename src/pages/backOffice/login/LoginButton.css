@@ -1,104 +1,39 @@
-.sso-btn {
-    position: relative;
-    display: flex;
+/* Social sign-in buttons: white, outlined, brand-coloured icon before the label. */
+.auth-social-btn {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: 5px;
-    padding: 10px 20px;
-    cursor: pointer;
-    text-decoration: none;
-    overflow: hidden;
-    height: 40px;
-    transition: background-color 0.3s ease;
-}
-
-.sso-text {
+    gap: 8px;
+    width: 100%;
+    height: 46px;
+    padding: 0 16px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #18181b;
     font: inherit;
-    margin: 0 auto;
-    text-align: center;
-    white-space: nowrap;
-    z-index: 2;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 20px;
+    cursor: pointer;
+    transition: background-color 120ms ease-out;
 }
 
-.line-btn {
-    background-color: #06C755;
-    border: none;
-    color: #FFFFFF;
-    font-family: 'Arial', sans-serif;
-    font-size: 16px;
-    font-weight: bold;
+.auth-social-btn:hover:not(:disabled) {
+    background: #f1f5f9;
 }
 
-.line-btn:hover {
-    box-shadow: inset 0 0 0 100px rgba(0, 0, 0, 0.1);
+.auth-social-btn:active:not(:disabled) {
+    background: #e2e8f0;
 }
 
-.line-btn:active {
-    box-shadow: inset 0 0 0 100px rgba(0, 0, 0, 0.3);
+.auth-social-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
 }
 
-.line-logo {
-    position: absolute;
-    left: 5px;
-    height: 40px;
-    width: auto;
-    z-index: 2;
-}
-
-.facebook-btn {
-    background-color: #1877F2;
-    border: none;
-    color: #FFFFFF;
-    font-family: 'Arial', sans-serif;
-    font-size: 16px;
-    font-weight: bold;
-}
-
-.facebook-btn:hover {
-    background-color: #155CC1;
-}
-
-.facebook-btn:active {
-    background-color: #104A9D;
-}
-
-.facebook-logo {
-    position: absolute;
-    left: 5px;
-    height: 40px;
-    width: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 2;
-}
-
-.google-btn {
-    background-color: #FFFFFF;
-    border: 1px solid #747775;
-    color: #1F1F1F;
-    font-family: 'Roboto', Arial, sans-serif;
-    font-size: 16px;
-    font-weight: medium;
-}
-
-.google-btn:hover {
-    background-color: #F1F8FF;
-    border: 1px solid #c6daf9;
-}
-
-.google-btn:active {
-    background-color: #E3F2FD;
-    border-color: #A7C5F2;
-}
-
-.google-logo {
-    position: absolute;
-    left: 10px;
-    height: 25px;
-    width: 25px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 2;
+.auth-social-btn svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
 }

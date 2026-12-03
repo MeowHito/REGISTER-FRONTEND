@@ -1,12 +1,12 @@
-import { Button, Tabs } from 'antd';
+import { Button, Input } from 'antd';
 import CommonForm from "components/commonForm";
 import { AlertError, AlertLoading, AlertSuccess, AlertWarning, AlertClosed, AlertConfirm } from 'components/alert';
 import React, { useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom';
 import masterService from 'services/master.services';
 import { handleQueryStatus } from 'utils/index';
-import FloatingLabel from "components/floatingLabel";
-import { HomeOutlined, SettingOutlined } from "@ant-design/icons";
+import { LockOutlined } from "@ant-design/icons";
+import AuthLayout, { AuthHeading, AuthSwitchLink } from "components/authLayout";
 import { useTranslation } from "react-i18next";
 
 function ChangePassword() {
@@ -70,116 +70,48 @@ function ChangePassword() {
     })
   }, [tokenData, other.fetchStatus]);
 
-  const handleTabChange = (key) => {
-    if (key === "2") {
-      navigate("/");
-    }
-  };
+  const passwordRules = (requiredMessage) => [
+    { required: true, message: requiredMessage },
+    { min: 8, message: t("validation.minPassword") },
+    { pattern: /^(?=.*[a-zA-Z])(?=.*\d).+$/, message: t("validation.patternPassword") },
+  ];
 
   return (
-    <div className="flex items-center justify-center min-h-dvh">
-      <div className="w-full max-w-md p-4">
-        <div className="sg-section">
-          <div className="section-content section-padding">
-            <div className="container">
-              <div className="ragister-account text-left">
-                <div className="row">
-                  <div className="account-content">
-                    <div className="flex w-full">
-                      <Tabs
-                        defaultActiveKey="1"
-                        centered
-                        tabBarStyle={{ margin: "0 20px" }}
-                        tabBarGutter={20}
-                        onChange={handleTabChange}
-                        items={[
-                          {
-                            label: t("back.reset.resetPassword"),
-                            key: "1",
-                            icon: <SettingOutlined />,
-                          },
-                          {
-                            label: t("back.reset.backToMain"),
-                            key: "2",
-                            icon: <HomeOutlined />,
-                          },
-                        ]}
-                      />
-                    </div>
-                    <div className="text-center text-gray-600 opacity-60 text-2xl font-semibold mt-8 mb-4 md:mb-[2px]">
-                      {t("back.reset.resetPassword")}
-                    </div>
-                    <div className="ragister-form">
-                      <CommonForm
-                        name="change_form"
-                        layout="vertical"
-                        onFinish={onFinish}
-                        autoComplete="off"
-                      >
-                        <CommonForm.Item
-                          name="newPassword"
-                          rules={[
-                            {
-                              required: true,
-                              message: t("required.newPassword"),
-                            },
-                            {
-                              min: 8,
-                              message: t("validation.minPassword"),
-                            },
-                            {
-                              pattern: /^(?=.*[a-zA-Z])(?=.*\d).+$/,
-                              message: t("validation.patternPassword"),
-                            },
-                          ]}
-                        >
-                          <FloatingLabel
-                            label={t("back.reset.newPassword")}
-                            type="password"
-                            required
-                          />
-                        </CommonForm.Item>
-                        <CommonForm.Item
-                          name="confirmPassword"
-                          rules={[
-                            {
-                              required: true,
-                              message: t("required.confirmPassword"),
-                            },
-                            {
-                              min: 8,
-                              message: t("validation.minPassword"),
-                            },
-                            {
-                              pattern: /^(?=.*[a-zA-Z])(?=.*\d).+$/,
-                              message: t("validation.patternPassword"),
-                            },
-                          ]}
-                        >
-                          <FloatingLabel
-                            label={t("back.reset.confirmNewPassword")}
-                            type="password"
-                            required
-                          />
-                        </CommonForm.Item>
-                        <CommonForm.Item>
-                          <Button
-                            htmlType="submit"
-                            className="!h-[40px] !mb-0 !mt-3 btn btn-primary w-full"
-                          >
-                            <span>{t("back.reset.ok")}</span>
-                          </Button>
-                        </CommonForm.Item>
-                      </CommonForm>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <AuthLayout>
+      <AuthHeading title={t("back.reset.resetPassword")} subtitle={t("back.auth.resetSubtitle")} />
+
+      <CommonForm name="change_form" layout="vertical" requiredMark={false} onFinish={onFinish} autoComplete="off">
+        <CommonForm.Item
+          name="newPassword"
+          label={t("back.reset.newPassword")}
+          rules={passwordRules(t("required.newPassword"))}
+        >
+          <Input.Password
+            size="large"
+            prefix={<LockOutlined />}
+            placeholder={t("back.auth.newPasswordPlaceholder")}
+            autoComplete="new-password"
+          />
+        </CommonForm.Item>
+        <CommonForm.Item
+          name="confirmPassword"
+          label={t("back.reset.confirmNewPassword")}
+          rules={passwordRules(t("required.confirmPassword"))}
+        >
+          <Input.Password
+            size="large"
+            prefix={<LockOutlined />}
+            placeholder={t("back.auth.confirmPasswordPlaceholder")}
+            autoComplete="new-password"
+          />
+        </CommonForm.Item>
+        <Button type="primary" size="large" htmlType="submit" block className="mt-1">
+          {t("back.reset.ok")}
+        </Button>
+      </CommonForm>
+
+      <AuthSwitchLink question={t("back.auth.rememberPassword")} to="/login" label={t("back.register.login")} />
+    </AuthLayout>
   )
 }
 

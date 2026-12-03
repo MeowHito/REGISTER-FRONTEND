@@ -16,6 +16,14 @@ export function isBackOfficePath(pathname = "") {
   return BACK_OFFICE_PATHS.includes(pathname.split("/")[1]);
 }
 
+// Login / register / forgot / reset pages (components/authLayout) use their own blue.
+export const AUTH_PRIMARY = "#003EC7";
+const AUTH_PATH = /^\/(?:organizer\/)?(?:login|register)\/?$|^\/forgot\/?$|^\/changepassword\//;
+
+export function isAuthPath(pathname = "") {
+  return AUTH_PATH.test(pathname);
+}
+
 // Routes that should render edge-to-edge (no max-w-[1200px] container)
 const FULL_WIDTH_PREFIXES = ["/contact", "/eventCalendar", "/registrationInfo", "/eventDetail"];
 
