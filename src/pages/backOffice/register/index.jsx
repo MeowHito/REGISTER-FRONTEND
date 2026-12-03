@@ -16,6 +16,8 @@ import masterService from "services/master.services";
 import AuthLayout, { AuthHeading, AuthSwitchLink } from "components/authLayout";
 import { useQueryClient } from "@tanstack/react-query";
 
+const preloadLogin = () => import("pages/backOffice/login");
+
 function Register({ organizerMode = false }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -181,14 +183,7 @@ function Register({ organizerMode = false }) {
       panelSide="right"
       wide
       onHome={clearRegisterSession}
-      topRight={
-        <AuthSwitchLink
-          question={t("back.auth.hasAccount")}
-          to={loginPath}
-          label={t("back.register.login")}
-          onClick={clearRegisterSession}
-        />
-      }
+      preload={preloadLogin}
     >
       <div role="tablist" aria-label={t("back.auth.accountType")} className="auth-roles">
         <button
@@ -339,6 +334,7 @@ function Register({ organizerMode = false }) {
         to={loginPath}
         label={t("back.register.login")}
         onClick={clearRegisterSession}
+        swap
       />
     </AuthLayout>
   );

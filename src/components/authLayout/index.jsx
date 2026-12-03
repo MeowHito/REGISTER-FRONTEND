@@ -1,7 +1,7 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { ConfigProvider } from "antd";
 import { HomeOutlined } from "@ant-design/icons";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { AUTH_PRIMARY } from "utils";
 import logoBlack from "assets/images/logoB-auth.png";
@@ -59,17 +59,29 @@ function HomeButton({ compact = false, onClick }) {
 /**
  * @param panel       "runner" | "organizer" — which copy the dark panel shows
  * @param panelSide   "left" | "right" — the register page flips it to the right
- * @param topRight    node shown at the top right on desktop (e.g. "No account? Register")
  * @param onHome      called when either "back to home" link is clicked
+ * @param preload     () => import(...) of the page the switch link leads to, fetched ahead
+ *                    so the swap animation isn't interrupted by a loading spinner
  */
-export default function AuthLayout({ panel = "runner", panelSide = "left", topRight, onHome, wide = false, children }) {
+export default function AuthLayout({ panel = "runner", panelSide = "left", onHome, preload, wide = false, children }) {
   const { t } = useTranslation();
+  const { state } = useLocation();
   const copy = PANELS[panel] || PANELS.runner;
   const panelRight = panelSide === "right";
+  // Arrived through the login <-> register link: play the side-swap animation.
+  const swapped = !!state?.authSwap;
+
+  useEffect(() => {
+    if (preload) preload().catch(() => {});
+  }, [preload]);
 
   return (
     <ConfigProvider theme={AUTH_THEME}>
-      <div className="auth-shell min-h-dvh grid grid-cols-1 lg:grid-cols-12">
+      <div
+        className={`auth-shell min-h-dvh grid grid-cols-1 lg:grid-cols-12 ${
+          swapped ? (panelRight ? "auth-shell--swap-right" : "auth-shell--swap-left") : ""
+        }`}
+      >
         <aside
           className={`auth-panel relative hidden lg:flex lg:col-span-5 lg:sticky lg:top-0 lg:h-dvh lg:self-start flex-col justify-between p-8 ${
             panelRight ? "lg:order-2" : ""
@@ -109,9 +121,8 @@ export default function AuthLayout({ panel = "runner", panelSide = "left", topRi
           </header>
 
           {/* Desktop top bar */}
-          <nav className="hidden lg:flex items-center justify-between px-12 pt-8">
+          <nav className="hidden lg:flex items-center px-12 pt-8">
             <HomeButton onClick={onHome} />
-            {topRight && <div className="flex items-center gap-2 text-sm">{topRight}</div>}
           </nav>
 
           <section
@@ -139,12 +150,15 @@ export function AuthHeading({ title, subtitle }) {
   );
 }
 
-/** "Question? Link" line, used at the bottom of the form and in the desktop top bar. */
-export function AuthSwitchLink({ question, to, label, onClick, className = "" }) {
+/**
+ * "Question? Link" line at the bottom of the form. `swap` marks the login <-> register
+ * links, whose target page then animates the panel across to its other side.
+ */
+export function AuthSwitchLink({ question, to, label, onClick, swap = false, className = "" }) {
   return (
     <p className={`auth-switch ${className}`}>
       <span>{question}</span>
-      <Link to={to} onClick={onClick} className="auth-link ml-1">
+      <Link to={to} onClick={onClick} state={swap ? { authSwap: true } : undefined} className="auth-link ml-1">
         {label}
       </Link>
     </p>

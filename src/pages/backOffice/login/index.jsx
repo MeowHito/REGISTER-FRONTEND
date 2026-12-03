@@ -12,6 +12,8 @@ import "./LoginButton.css";
 import AuthLayout, { AuthHeading, AuthSwitchLink } from "components/authLayout";
 import { useQueryClient } from "@tanstack/react-query";
 
+const preloadRegister = () => import("pages/backOffice/register");
+
 function Login({ organizerMode = false }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -65,9 +67,7 @@ function Login({ organizerMode = false }) {
   return (
     <AuthLayout
       panel={organizerMode ? "organizer" : "runner"}
-      topRight={
-        <AuthSwitchLink question={t("back.auth.noAccount")} to={registerPath} label={t("back.login.register")} />
-      }
+      preload={preloadRegister}
     >
       <AuthHeading
         title={organizerMode ? t("back.auth.organizerLoginTitle") : t("back.login.login")}
@@ -136,6 +136,7 @@ function Login({ organizerMode = false }) {
         question={organizerMode ? t("back.login.noOrganizerAccount") : t("back.login.noAccount")}
         to={registerPath}
         label={t("back.login.register")}
+        swap
       />
     </AuthLayout>
   );
