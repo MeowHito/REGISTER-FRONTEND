@@ -48,7 +48,7 @@ export default function Header() {
 
   return (
     <header
-      className={`sticky top-0 z-50 shadow-sm w-full mx-auto transition-transform duration-200 ${hidden ? "-translate-y-full" : ""} ${isFullWidth ? "" : "md:max-w-[1200px]"}`}
+      className={`sticky top-0 z-50 w-full mx-auto transition-transform duration-200 ${hidden ? "-translate-y-full" : ""} ${isFullWidth ? "" : "md:max-w-[1200px]"}`}
     >
       <Menu />
     </header>

@@ -10,6 +10,13 @@ import { DashboardOutlined, DownOutlined, HistoryOutlined, LoginOutlined, Logout
 import useMe, { useLogout } from "hooks/useMe";
 import { isFullWidthPath } from "utils";
 import { usePublicImageUrl } from "utils/fileUtils";
+import { MdCalendarMonth, MdOutlineEventAvailable, MdPersonOutline } from "react-icons/md";
+
+// antd's CSS reset (`a { background: transparent }`) and the legacy main.css (`a { color }`,
+// `a:hover { color: teal }`, `a:focus { outline: none }`) sit outside Tailwind's layers and win
+// over its utilities, so the link-buttons below mark colour, background and focus with `!`.
+const FOCUS_RING = "focus-visible:!outline focus-visible:!outline-2 focus-visible:!outline-offset-2 focus-visible:!outline-brand";
+const CTA = `inline-flex items-center gap-2 h-10 px-4 rounded-lg whitespace-nowrap !text-white transition-colors duration-150 active:scale-[0.98] ${FOCUS_RING}`;
 
 export default function Menu() {
   const { t, i18n } = useTranslation();
@@ -129,15 +136,13 @@ export default function Menu() {
       ];
 
   const navLinkClass = (link) =>
-    `font-semibold text-[15px] transition-colors pb-1 ${
-      isActive(link)
-        ? "text-brand border-b-2 border-brand"
-        : "text-inkx-variant hover:text-brand border-b-2 border-transparent"
+    `inline-flex items-center gap-1.5 text-[15px] font-semibold leading-5 rounded transition-colors duration-150 ${FOCUS_RING} ${
+      isActive(link) ? "!text-brand" : "!text-[#5A5A5A] hover:!text-brand"
     }`;
 
   return (
-    <div className="bg-white/85 backdrop-blur-md border-b border-gray-200">
-      <nav className={`flex justify-between items-center h-[56px] md:h-[65px] px-4 md:px-6 mx-auto ${isFullWidth ? "max-w-full" : "max-w-[1200px]"}`}>
+    <div className="bg-white/90 backdrop-blur-md border-b border-[#E2E8F0]">
+      <nav className={`flex justify-between items-center h-[56px] md:h-[68px] px-4 md:px-6 mx-auto ${isFullWidth ? "max-w-full" : "max-w-[1200px]"}`}>
         {/* Left: logo + desktop nav */}
         <div className="flex items-center gap-8">
           <Link to="/" className="shrink-0">
@@ -158,7 +163,13 @@ export default function Menu() {
           {!isTablet && (
             <div className="flex items-center gap-7">
               {navMenu.map((item) => (
-                <Link key={item.link} to={item.link} className={navLinkClass(item.link)}>
+                <Link
+                  key={item.link}
+                  to={item.link}
+                  className={navLinkClass(item.link)}
+                  aria-current={isActive(item.link) ? "page" : undefined}
+                >
+                  <MdCalendarMonth size={18} aria-hidden="true" />
                   {item.text}
                 </Link>
               ))}
@@ -191,17 +202,20 @@ export default function Menu() {
           ) : (
             !isTablet && (
               <>
-                <Link
-                  to="/login"
-                  className="px-4 py-2 rounded-lg font-semibold text-inkx-variant hover:bg-gray-100 transition-colors"
-                >
-                  {t("front.menu.loginRegister")}
-                </Link>
+                {/* Organizers: navy secondary; runners' sign-in is the primary action. */}
                 <Link
                   to="/organizer/register"
-                  className="px-5 py-2 rounded-lg font-semibold text-white bg-brand hover:bg-brand-dark shadow-md transition-all active:scale-95"
+                  className={`${CTA} !bg-[#0F172A] hover:!bg-[#1E293B] text-[13px] font-medium`}
                 >
+                  <MdOutlineEventAvailable size={18} aria-hidden="true" />
                   {t("front.menu.organizer")}
+                </Link>
+                <Link
+                  to="/login"
+                  className={`${CTA} !bg-brand hover:!bg-brand-dark text-[15px] font-semibold`}
+                >
+                  <MdPersonOutline size={18} aria-hidden="true" />
+                  {t("front.menu.loginRegister")}
                 </Link>
               </>
             )
