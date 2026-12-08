@@ -42,9 +42,9 @@ export default function PdpaConsentModal({ open, eventName, onAccept, onDecline 
       footer={null}
       title={<span className="text-[17px] font-bold leading-snug">{t("pdpa.title")}</span>}
     >
+      {/* One pair of buttons, after the text (which scrolls inside the box, so they stay in view). */}
       <div className="pt-2">
-        {actions}
-        <div className="my-4 max-h-[50vh] overflow-y-auto pr-1">
+        <div className="mb-4 max-h-[50vh] overflow-y-auto pr-1">
           <PdpaConsentText eventName={eventName} />
           <p className="m-0 mt-3 text-[12px] text-[#6e6e73]">{t("pdpa.optionalNote")}</p>
         </div>

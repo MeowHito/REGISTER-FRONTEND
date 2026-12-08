@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { extraShirtList } from "./StreamlinedRegistration/utils";
 import { clearDrafts } from "./StreamlinedRegistration/draftStore";
 import { formatPhone } from "constants/phoneCountryCodes";
@@ -498,19 +498,12 @@ const RegistrationDetail = () => {
 													</DetailRow>
 												</>
 											)}
+											{/* Finisher / special shirts: style and size on their own rows, like the race shirt. */}
 											{extraShirtList(applicant).map((sh) => (
-												<DetailRow key={sh.category} label={t(`back.reg.payment.shirtCategory.${sh.category}`)}>
-													{sh.category === "FINISHER" ? (
-														<span className="inline-flex items-center gap-1.5">
-															<span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-															{sh.shirtTypeName} / {sh.shirtSizeName}
-														</span>
-													) : (
-														<span className="inline-block rounded-md border border-[#fde7c7] bg-[#fff8ec] px-2 py-0.5 text-[13px] text-[#b26a00]">
-															{sh.shirtTypeName} / {sh.shirtSizeName}
-														</span>
-													)}
-												</DetailRow>
+												<Fragment key={sh.category}>
+													<DetailRow label={t(`back.event.participant.form.extraShirtType.${sh.category}`)}>{sh.shirtTypeName}</DetailRow>
+													<DetailRow label={t(`back.event.participant.form.extraShirtSize.${sh.category}`)}>{sh.shirtSizeName}</DetailRow>
+												</Fragment>
 											))}
 										</DetailSection>
 

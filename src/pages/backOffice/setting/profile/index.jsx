@@ -69,6 +69,13 @@ function Profile() {
   const { data: roleData, isFetching: isLoadingUserAdmin, ...otherRole } =
     backofficeServices.useQueryGetUserActiveByRoleType({ role: "admin", enabled: roleUser === "admin" });
 
+  // Document signer: the one admin whose signature goes on contracts and finance documents.
+  // Every admin sees who it is; the signer manages the signature or hands it on, and any other
+  // admin may take it over (the only way back when nobody holds it).
+  const isSigner = !!me?.isApprover;
+  const currentSigner = (roleData || []).find((u) => u.isApprover);
+  const canSign = isSigner || !!fieldsChange.takeOverApprover;
+
   const {
     data: nationalities,
     isFetching: isLoadingNationality,
@@ -117,6 +124,7 @@ function Profile() {
           ...me,
           birthDate: me?.birthDate ? dayjs(me.birthDate) : null,
           tranferApprover: false,
+          takeOverApprover: false,
           takeSignature: false,
         };
         setFieldsChange(prev => {
@@ -182,6 +190,8 @@ function Profile() {
         prefixPath: prefix,
         signatureUrl: fileSignature,
         isApprover: !(values?.tranferApprover || values?.approverId === null || !me?.isApprover),
+        // Taking the signer role over is a transfer to oneself.
+        ...(!isSigner && values?.takeOverApprover ? { tranferApprover: true, approverId: me?.id } : {}),
         ...(roleUser === "organizer" ? taxPayload(values) : {}),
       };
       updateUserProfile(payload);
@@ -230,6 +240,7 @@ function Profile() {
       ...me,
       birthDate: me?.birthDate ? dayjs(me.birthDate) : null,
       tranferApprover: false,
+      takeOverApprover: false,
       takeSignature: false,
     });
     setProfileFileList((oldList) => (oldList || []).filter((f) => f.isPreview));
@@ -502,13 +513,45 @@ function Profile() {
             />
           </SectionCard>
 
-          {roleUser === "admin" && fieldsChange.isApprover && (
+          {roleUser === "admin" && (
             <SectionCard
               icon={<FileProtectOutlined />}
               tone="gray"
               title={t("back.setting.profile.titleDocument")}
               description={t("back.setting.profile.sectionDocumentDesc")}
             >
+              {!isSigner && (
+                <>
+                  <div className="mb-4 rounded-xl border border-[#e5e5ea] bg-[#fbfbfd] px-4 py-3 text-[13px] text-[#424245]">
+                    {currentSigner ? (
+                      <>
+                        {t("back.setting.profile.currentSigner")}{" "}
+                        <span className="font-semibold text-[#1d1d1f]">
+                          {`${currentSigner.firstName || ""} ${currentSigner.lastName || ""}`.trim() || currentSigner.email}
+                        </span>
+                        {" · "}
+                        {currentSigner.hasSignature ? t("back.setting.profile.signerHasSignature") : t("back.setting.profile.signerNoSignature")}
+                      </>
+                    ) : (
+                      <span className="text-[#c9251c]">{t("back.setting.profile.noSigner")}</span>
+                    )}
+                  </div>
+                  <CommonForm.Item
+                    name="takeOverApprover"
+                    valuePropName="checked"
+                    onChange={(e) => {
+                      setFieldsChange({ ...fieldsChange, takeOverApprover: e.target.checked });
+                      setDirty(true);
+                    }}
+                  >
+                    <Checkbox className="!w-full !flex !items-center" size="large">
+                      {t("back.setting.profile.takeOverApprover")}
+                    </Checkbox>
+                  </CommonForm.Item>
+                </>
+              )}
+
+              {isSigner && (
               <Row gutter={gutter}>
                 <Col xs={24} md={8}>
                   <CommonForm.Item
@@ -541,8 +584,9 @@ function Profile() {
                   </Col>
                 )}
               </Row>
+              )}
 
-              {!fieldsChange.tranferApprover && (
+              {canSign && !fieldsChange.tranferApprover && (
                 <CommonForm.Item>
                   <Switch
                     checked={fieldsChange.takeSignature}
@@ -557,7 +601,7 @@ function Profile() {
               )}
 
               <Row gutter={gutter}>
-                {!fieldsChange.tranferApprover && !fieldsChange.takeSignature && (
+                {canSign && !fieldsChange.tranferApprover && !fieldsChange.takeSignature && (
                   <Col xs={24} md={8}>
                     <CommonForm.Item>
                       <ImageUpload
@@ -565,13 +609,13 @@ function Profile() {
                         filename={me?.signatureUrl}
                         hooks={signatureImgHooks}
                         uploadText={t("general.uploadSignature")}
-                        isEditable={fieldsChange.isApprover}
+                        isEditable={canSign}
                       />
                     </CommonForm.Item>
                   </Col>
                 )}
 
-                {!fieldsChange.tranferApprover && fieldsChange.takeSignature && (
+                {canSign && !fieldsChange.tranferApprover && fieldsChange.takeSignature && (
                   <>
                     <Col xs={24} md={12}>
                       <CommonForm.Item name="signatureUrl">

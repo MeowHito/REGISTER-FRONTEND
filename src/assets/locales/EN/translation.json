@@ -2069,7 +2069,12 @@
         "emergencyRelation": "Relationship",
         "sectionAddressDesc": "Address for documents and event coordination",
         "sectionShippingDesc": "Address for shipping shirts and race kits",
-        "sectionDocumentDesc": "Approver and signature used on contract documents"
+        "sectionDocumentDesc": "Approver and signature used on contract documents",
+        "currentSigner": "Current document signer:",
+        "signerHasSignature": "signature on file",
+        "signerNoSignature": "no signature yet",
+        "noSigner": "No document signer — contracts and finance documents are issued without a signature",
+        "takeOverApprover": "Make me the document signer (approver)"
       },
       "account": {
         "personal": "Personal Information",
