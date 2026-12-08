@@ -7,18 +7,18 @@ const MAX_MONTHS = 36;
 
 /**
  * Options for a manual "pull from the external calendar" run: how many months ahead to keep
- * (1-36) and whether to wipe the previously imported rows first. Manual submissions are never
- * touched by the wipe.
+ * (1-36) and whether to wipe the previously imported rows first (off by default; the backend only
+ * wipes once every month page was read). Manual submissions are never touched by the wipe.
  */
 export default function ImportSyncModal({ open, onCancel, onConfirm, loading, defaultMonths = 12 }) {
   const { t } = useTranslation();
   const [months, setMonths] = useState(defaultMonths);
-  const [clearFirst, setClearFirst] = useState(true);
+  const [clearFirst, setClearFirst] = useState(false);
 
   useEffect(() => {
     if (open) {
       setMonths(defaultMonths || 12);
-      setClearFirst(true);
+      setClearFirst(false);
     }
   }, [open, defaultMonths]);
 

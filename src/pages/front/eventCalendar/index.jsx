@@ -150,11 +150,16 @@ const EventCalendar = () => {
   const wasSyncRunningRef = useRef(false);
   useEffect(() => {
     if (wasSyncRunningRef.current && !syncRunning) {
-      message.success(t("back.eventCalendarList.syncDone"));
+      const runError = importStatus?.lastRun?.error;
+      if (runError) {
+        message.warning(`${t("back.eventCalendarList.syncError")}: ${runError}`, 8);
+      } else {
+        message.success(t("back.eventCalendarList.syncDone"));
+      }
       refetchExternalData();
     }
     wasSyncRunningRef.current = syncRunning;
-  }, [syncRunning, refetchExternalData, t, message]);
+  }, [syncRunning, importStatus, refetchExternalData, t, message]);
   const [syncModalOpen, setSyncModalOpen] = useState(false);
   const { mutate: syncImport, isPending: isStartingSync } =
     backOfficeServices.useMutationSyncEventCalendarImport(
@@ -184,7 +189,9 @@ const EventCalendar = () => {
       ? `${t("back.eventCalendarList.syncLast")} ${dayjs(lastRun.finishedAt).format("DD/MM/YYYY HH:mm")} · ${t(
           "back.eventCalendarList.syncSummary",
           { created: lastRun.created ?? 0, updated: lastRun.updated ?? 0, removed: lastRun.removed ?? 0, failed: lastRun.failed ?? 0 }
-        )}${importStatus?.pendingCount > 0 ? ` · ${t("back.eventCalendarList.syncPending", { count: importStatus.pendingCount })}` : ""}`
+        )}${lastRun.error ? ` · ${t("back.eventCalendarList.syncError")}: ${lastRun.error}` : ""}${
+          importStatus?.pendingCount > 0 ? ` · ${t("back.eventCalendarList.syncPending", { count: importStatus.pendingCount })}` : ""
+        }`
       : t("back.eventCalendarList.syncNever");
 
   // ----- admin: mark / unmark Major
