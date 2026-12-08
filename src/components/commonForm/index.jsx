@@ -37,17 +37,31 @@ const CommonForm = (props) => {
 
         if (element) {
           const formItem = element.closest('.ant-form-item') || element;
-          
-          formItem.scrollIntoView({
-            behavior: 'smooth',
-            block: 'center',
-          });
+
+          // A field inside a folded Collapse panel is in the DOM but hidden, so scrolling to it
+          // shows nothing and the save looks dead. Open every folded panel around it first.
+          let opened = false;
+          let panel = formItem.closest('.ant-collapse-item');
+          while (panel) {
+            if (!panel.classList.contains('ant-collapse-item-active')) {
+              panel.querySelector(':scope > .ant-collapse-header')?.click();
+              opened = true;
+            }
+            panel = panel.parentElement?.closest('.ant-collapse-item');
+          }
+
+          setTimeout(() => {
+            formItem.scrollIntoView({
+              behavior: 'smooth',
+              block: 'center',
+            });
+          }, opened ? 350 : 0);
 
           setTimeout(() => {
             if (element.focus) {
               element.focus();
             }
-          }, 300);
+          }, opened ? 650 : 300);
         }
       }, 100);
     }

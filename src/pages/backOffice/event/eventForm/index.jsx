@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react'
+﻿import { useEffect, useRef, useState } from 'react'
 import { Col, Input, notification, Radio, Row, Spin, Switch } from 'antd';
 import CommonForm from "components/commonForm";
 import { AlertError, AlertConfirm } from 'components/alert';
@@ -24,6 +24,7 @@ import { CalendarOutlined, SaveOutlined, WarningOutlined } from '@ant-design/ico
 import { eventTypeOption } from 'constants/options/eventTypeOption';
 import ShirtTypes from '../shirtTypes';
 import { toStartOfDayISO } from 'utils/format';
+import { deleteDraft, getDraft, setDraft } from 'utils/draftStore';
 import { v4 as uuidv4 } from 'uuid';
 import useCountryStateHook from 'hooks/useCountryStateHook';
 import EventSelections from '../eventSelections';
@@ -62,6 +63,56 @@ const isPreviewSeed = (v) => {
     return false;
 };
 
+// An event takes long to fill in and lived only in memory, so a reload or one stray click lost it
+// all. While creating or editing, the values and the picked images are kept in IndexedDB (one
+// draft per user per event, "new" for an event not saved yet) and offered back on the next opening.
+const draftKeyFor = (userId, mode, eventId) => {
+    if (!userId) return null;
+    if (mode === "create") return `eventForm:${userId}:new`;
+    if (mode === "edit" && eventId) return `eventForm:${userId}:${eventId}`;
+    return null;
+};
+
+// Upload list items carry the picked File in originFileObj; keep only what can be stored.
+const packFiles = (list) => (Array.isArray(list) ? list : []).map((f) => ({
+    uid: f.uid,
+    name: f.name,
+    status: f.status,
+    type: f.type,
+    url: f.url,
+    isPreview: f.isPreview,
+    originFileObj: f.originFileObj instanceof Blob ? f.originFileObj : undefined,
+}));
+const unpackFiles = (list) => (Array.isArray(list) ? list : []).map((f) => (
+    // "done" so getImageFileToUpload uploads it on save, even if it was stored mid-pick.
+    f.originFileObj ? { ...f, status: "done", thumbUrl: URL.createObjectURL(f.originFileObj) } : f
+));
+
+// Form values hold dayjs objects, which IndexedDB would store as plain objects: go through JSON so
+// they become ISO strings, with the image lists set aside and stored as Files.
+const packDraft = (all) => {
+    const { logoFile, pictureFile, ...rest } = all;
+    const sectionLogos = (rest.questionSections || []).map((sec) => packFiles(sec?.logoFile));
+    const values = JSON.parse(JSON.stringify({
+        ...rest,
+        questionSections: (rest.questionSections || []).map(({ logoFile: _l, ...sec } = {}) => sec),
+    }));
+    return { values, files: { logoFile: packFiles(logoFile), pictureFile: packFiles(pictureFile), sectionLogos } };
+};
+
+const toDayjs = (v) => (v ? dayjs(v) : null);
+const unpackDraft = ({ values: v, files = {} }) => ({
+    ...v,
+    eventDate: toDayjs(v.eventDate),
+    startRegistrationDate: toDayjs(v.startRegistrationDate),
+    endRegistrationDate: toDayjs(v.endRegistrationDate),
+    paymentTypes: (v.paymentTypes || []).map((p) => ({ ...p, endDate: toDayjs(p.endDate) })),
+    eventTypes: (v.eventTypes || []).map((et) => ({ ...et, eventDate: toDayjs(et.eventDate) })),
+    questionSections: (v.questionSections || []).map((sec, i) => ({ ...sec, logoFile: unpackFiles(files.sectionLogos?.[i]) })),
+    logoFile: unpackFiles(files.logoFile),
+    pictureFile: unpackFiles(files.pictureFile),
+});
+
 const EventForm = ({ isEditable, eventId, refetch, mode, setMode }) => {
     const { t } = useTranslation();
     const [form] = CommonForm.useForm();
@@ -85,6 +136,13 @@ const EventForm = ({ isEditable, eventId, refetch, mode, setMode }) => {
         data: me
     } = useMe({ retry: 0 });
     const roleUser = me?.role?.roleType;
+    const draftKey = isEditable ? draftKeyFor(me?.id, mode, eventId) : null;
+    // Which opening ("create" or "edit:<id>") has its values in the form, so the draft is offered
+    // on top of them and not wiped by them.
+    const [formLoadedFor, setFormLoadedFor] = useState(null);
+    const draftTimer = useRef(null);
+    // No autosave until the user has answered whether to restore, or the old draft is overwritten.
+    const draftReady = useRef(false);
 
     const {
         isLoadingProvince,
@@ -154,6 +212,7 @@ const EventForm = ({ isEditable, eventId, refetch, mode, setMode }) => {
                     } else {
                         await createEvent(payload);
                     }
+                    clearDraft();
 
                     setDirty(false);
                     refetch();
@@ -182,6 +241,49 @@ const EventForm = ({ isEditable, eventId, refetch, mode, setMode }) => {
             }
         });
     };
+
+    // Antd only scrolls to the first error, which may sit in a folded panel far down the page, so
+    // the save button looked dead. Say what is missing; CommonForm opens and scrolls to the field.
+    const onFinishFailed = ({ errorFields }) => {
+        const messages = [...new Set(errorFields.flatMap((f) => f.errors))].filter(Boolean);
+        if (!messages.length) return;
+        const shown = messages.slice(0, 8);
+        notification.error({
+            message: t("back.event.form.saveBlockedTitle"),
+            description: (
+                <div>
+                    <div>{t("back.event.form.saveBlockedIntro")}</div>
+                    <ul className="list-disc pl-5 mt-1">
+                        {shown.map((m) => <li key={m}>{m}</li>)}
+                    </ul>
+                    {messages.length > shown.length && (
+                        <div className="mt-1">{t("back.event.form.saveBlockedMore", { count: messages.length - shown.length })}</div>
+                    )}
+                </div>
+            ),
+            placement: "topRight",
+            duration: 10,
+        });
+    };
+
+    const saveDraftSoon = () => {
+        if (!draftKey || !draftReady.current) return;
+        clearTimeout(draftTimer.current);
+        draftTimer.current = setTimeout(() => {
+            try {
+                setDraft(draftKey, { savedAt: Date.now(), ...packDraft(form.getFieldsValue(true)) });
+            } catch {
+                // Values that cannot be stored: carry on without a draft.
+            }
+        }, 800);
+    };
+
+    const clearDraft = () => {
+        clearTimeout(draftTimer.current);
+        if (draftKey) deleteDraft(draftKey);
+    };
+
+    useEffect(() => () => clearTimeout(draftTimer.current), []);
 
     const cleanFormValues = async (values) => {
         const { logoFile: _logoFile, pictureFile: _pictureFile, ...rest } = values;
@@ -375,6 +477,7 @@ const EventForm = ({ isEditable, eventId, refetch, mode, setMode }) => {
                 };
                 setInitialValues(cleanedData);
                 form.setFieldsValue(cleanedData);
+                setFormLoadedFor(`edit:${eventId}`);
             } else {
                 form.resetFields();
                 setLogoFileList([]);
@@ -395,11 +498,53 @@ const EventForm = ({ isEditable, eventId, refetch, mode, setMode }) => {
                         { id: uuidv4(), description: "ข้าพเจ้ายอมรับกติกาและเงื่อนไขการแข่งขัน" },
                     ]
                 });
+                setFormLoadedFor("create");
             }
         };
 
         loadAndPrepare();
     }, [eventData, mode]);
+
+    // Runs once the opening's own values are in the form, so a restored draft goes on top of them.
+    const opening = mode === "create" ? "create" : `edit:${eventId}`;
+    useEffect(() => {
+        draftReady.current = false;
+        if (!draftKey || formLoadedFor !== opening) return;
+        let cancelled = false;
+        getDraft(draftKey).then((draft) => {
+            if (cancelled) return;
+            if (!draft?.values) {
+                draftReady.current = true;
+                return;
+            }
+            const editing = mode === "edit";
+            AlertConfirm({
+                title: t(editing ? "back.event.form.draftRestoreEditTitle" : "back.event.form.draftRestoreTitle"),
+                text: t(editing ? "back.event.form.draftRestoreEditText" : "back.event.form.draftRestoreText", {
+                    name: draft.values.name || t("back.event.form.draftUnnamed"),
+                    time: dayjs(draft.savedAt).format("DD/MM/YYYY HH:mm"),
+                    // SweetAlert's text is plain text, so i18next must not HTML-escape the values.
+                    interpolation: { escapeValue: false },
+                }),
+                confirmButtonText: t("back.event.form.draftRestore"),
+                cancelButtonText: t(editing ? "back.event.form.draftDiscardEdit" : "back.event.form.draftDiscard"),
+                allowOutsideClick: false,
+                onOk: () => {
+                    form.resetFields();
+                    form.setFieldsValue(unpackDraft(draft));
+                    setDirty(true);
+                    draftReady.current = true;
+                },
+                onCancel: () => {
+                    deleteDraft(draftKey);
+                    draftReady.current = true;
+                },
+            });
+        });
+        return () => { cancelled = true; };
+        // Offer the draft once per opening; a language switch (t) must not ask again.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [draftKey, formLoadedFor, opening]);
 
     const handleBack = () => {
         const currentValues = form.getFieldsValue(true);
@@ -411,6 +556,7 @@ const EventForm = ({ isEditable, eventId, refetch, mode, setMode }) => {
                 title: t("general.cancelEditConfirmTitle"),
                 text: t("general.cancelEditConfirmText"),
                 onOk: () => {
+                    clearDraft();
                     setLogoFileList([]);
                     setPictureFileList([]);
                     form.resetFields();
@@ -462,7 +608,12 @@ const EventForm = ({ isEditable, eventId, refetch, mode, setMode }) => {
                     name="event-form"
                     layout="vertical"
                     onFinish={onFinish}
-                    onValuesChange={(changed) => { if (!isPreviewSeed(changed)) setDirty(true); }}
+                    onFinishFailed={onFinishFailed}
+                    onValuesChange={(changed) => {
+                        if (isPreviewSeed(changed)) return;
+                        setDirty(true);
+                        saveDraftSoon();
+                    }}
                     autoComplete="off"
                 >
                     <CommonForm.Item name="id" noStyle>
@@ -498,7 +649,7 @@ const EventForm = ({ isEditable, eventId, refetch, mode, setMode }) => {
                                 </Col>
                                 {roleUser === "admin" && (
                                     <Col xs={24} md={12}>
-                                        <CommonForm.Item name="organizerId" rules={[{ required: true, message: t("organizer") }]}>
+                                        <CommonForm.Item name="organizerId" rules={[{ required: true, message: t("required.organizer") }]}>
                                             <FloatingLabel
                                                 type="select"
                                                 label={t("back.event.form.selectOrganizer")}

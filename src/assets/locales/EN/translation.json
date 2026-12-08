@@ -568,7 +568,18 @@
         "conditionHint": "Wrap the words runners can tap in { }, e.g. I accept {the race rules}. Those words turn blue and open a popup with the details below. Without { }, a \"Read details\" link is added at the end.",
         "conditionPreview": "What runners will see:",
         "conditionBraceNoDetail": "There are words in { } but no details yet — they will show as plain text.",
-        "conditionDetailTooLong": "Details are too long (20,000 characters max)."
+        "conditionDetailTooLong": "Details are too long (20,000 characters max).",
+        "saveBlockedTitle": "Not saved: some fields are missing",
+        "saveBlockedIntro": "The first field to fix has been opened and scrolled into view. Still missing:",
+        "saveBlockedMore": "and {{count}} more",
+        "draftRestoreTitle": "Unfinished event found",
+        "draftRestoreText": "\"{{name}}\" was left unsaved at {{time}}. Continue where you left off?",
+        "draftUnnamed": "Untitled event",
+        "draftRestore": "Continue",
+        "draftDiscard": "Start over",
+        "draftRestoreEditTitle": "Unsaved changes found",
+        "draftRestoreEditText": "You were editing \"{{name}}\" at {{time}} but did not save. Continue those changes? They replace what is shown now and are only stored when you press Save.",
+        "draftDiscardEdit": "Discard those changes"
       },
       "home": {
         "confirmPublish": "Do you want to publish the event?",
@@ -610,7 +621,13 @@
         "duplicateConfirm": "All settings of \"{{name}}\" will be copied into a new draft (participants, orders, coupons and collaborators are not copied).",
         "duplicateSuccess": "Event duplicated",
         "duplicateSuccessDesc": "The copy was saved as a draft. Set its URL and dates before publishing.",
-        "organizer": "Organizer"
+        "organizer": "Organizer",
+        "statusHideTitle": "Hide this event from the website?",
+        "statusHideText": "\"{{name}}\" will become a draft and disappear from the home and registration pages. Runners cannot register until it is published again.",
+        "statusHideOk": "Hide event",
+        "statusShowTitle": "Publish this event?",
+        "statusShowText": "\"{{name}}\" will appear on the home page, open to runners within its registration dates.",
+        "statusShowOk": "Publish"
       },
       "eventPermission": {
         "eventName": "Event",

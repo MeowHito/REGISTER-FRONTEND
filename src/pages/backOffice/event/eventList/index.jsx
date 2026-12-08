@@ -147,9 +147,16 @@ const EventList = () => {
         setSortedField(sorter.order ? sorter.field : undefined);
     };
 
+    // Hiding an event takes it off the public site, so say which event and what happens; a bare
+    // "confirm?" let a whole list of live events be switched to draft by mistake.
     const handleUpdateStatus = (item) => {
+        const hiding = !item.isDraft;
+        const name = item.name || '-';
         AlertConfirm({
-            text: t("general.alertConfirm"),
+            title: t(hiding ? "back.event.home.statusHideTitle" : "back.event.home.statusShowTitle"),
+            text: t(hiding ? "back.event.home.statusHideText" : "back.event.home.statusShowText", { name, interpolation: { escapeValue: false } }),
+            confirmButtonText: t(hiding ? "back.event.home.statusHideOk" : "back.event.home.statusShowOk"),
+            cancelButtonText: t("general.cancel"),
             onOk: async () => {
                 try {
                     await updateStatus({ id: item.id, isDraft: !item.isDraft });

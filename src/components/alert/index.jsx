@@ -94,11 +94,15 @@ export const AlertConfirm = ({
   onOk = () => { },
   confirmButtonText = "ตกลง",
   cancelButtonText = "ยกเลิก",
+  onCancel = () => { },
+  allowOutsideClick = true,
 }) => {
   Swal.fire({
     title,
     text,
     icon: "warning",
+    allowOutsideClick,
+    allowEscapeKey: allowOutsideClick,
     showCancelButton: true,
     confirmButtonColor: confirmColor(),
     cancelButtonColor: cancelColor(),
@@ -107,6 +111,8 @@ export const AlertConfirm = ({
   }).then((result) => {
     if (result.isConfirmed) {
       onOk();
+    } else if (result.isDismissed) {
+      onCancel();
     }
   });
 };
