@@ -279,7 +279,7 @@ export default function StarredEventView({ record, actions, editable, onToggleSt
             </div>
 
             <Spin spinning={eventLoading && !event}>
-                <div className="grid grid-cols-1 lg:grid-cols-3 lg:divide-x divide-[#e5e5ea] lg:h-[420px]">
+                <div className="grid grid-cols-1 lg:grid-cols-3 lg:divide-x divide-[#e5e5ea]">
                     <Panel icon={<CalendarOutlined />} title={t('back.eventHub.eventInfo')}>
                         <InfoRow icon={<CalendarOutlined />} label={t('back.event.home.eventDate')}>
                             <span className="tabular-nums">{record.eventDate ? dayjs(record.eventDate).format(`${SYS_DATE_FORMAT} · HH:mm`) : '-'}</span>
