@@ -139,6 +139,7 @@ export function Legend({ items }) {
 /**
  * Distances as clickable rows: registered (tint) and paid (solid) in the distance's own colour.
  * Clicking a row selects that distance for the whole page; clicking it again clears it.
+ * `phases` (optional): [{ key, label, value, tooltip }] — paid runners per pricing phase.
  */
 export function DistanceList({ rows, selected, onSelect, emptyText }) {
   if (!rows.length) return <Empty text={emptyText} />;
@@ -179,6 +180,18 @@ export function DistanceList({ rows, selected, onSelect, emptyText }) {
                 <span>{r.paidLabel}</span>
                 {r.capacity ? <span>{pct(r.registered, r.capacity)}%</span> : null}
               </div>
+              {/* Paid runners per pricing phase (Early Bird…, regular); the tooltip carries price and revenue. */}
+              {r.phases?.length > 0 && (
+                <div className="flex flex-wrap gap-x-2.5 gap-y-0.5 text-[11px] text-[#6e6e73] mt-0.5">
+                  {r.phases.map((ph) => (
+                    <Tooltip key={ph.key} title={ph.tooltip}>
+                      <span className="tabular-nums whitespace-nowrap">
+                        {ph.label} <b className="font-semibold text-[#1d1d1f]">{fmtNumber(ph.value)}</b>
+                      </span>
+                    </Tooltip>
+                  ))}
+                </div>
+              )}
             </button>
           </li>
         );

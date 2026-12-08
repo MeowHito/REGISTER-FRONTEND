@@ -2779,7 +2779,21 @@
       "questions": "Questions",
       "conditions": "Agreements",
       "details": "Detail sections",
-      "notSet": "Not set up yet"
+      "notSet": "Not set up yet",
+      "regularPrice": "Regular price",
+      "removedPhase": "Removed price phase",
+      "phaseOnSale": "On sale",
+      "phaseFull": "Sold out",
+      "phaseEnded": "Ended",
+      "phaseSold": "{{sold}} sold",
+      "phaseSoldOfQuota": "{{sold}}/{{quota}} sold",
+      "pendingPay": "{{count}} awaiting payment",
+      "discount": "Discounts",
+      "startTime": "Start {{time}}",
+      "teamPerTeam": "Team of {{size}} · price per team",
+      "teamPerPerson": "Team of {{size}} · price per person",
+      "ageGroups": "{{count}} age groups",
+      "questionnaires": "Sponsor questionnaires"
     },
     "workspace": {
       "switchConfirmTitle": "Switch the event you manage?",
@@ -2848,7 +2862,9 @@
       "allDistances": "All distances",
       "otherProvinces": "Other provinces ({{count}})",
       "starHint": "Star an event on the Event page to keep it selected",
-      "monthly": "Monthly"
+      "monthly": "Monthly",
+      "afterDiscount": "After {{amount}} in discounts",
+      "phaseTooltip": "{{name}} {{price}} — {{paid}} paid · {{reserved}} awaiting payment · {{revenue}} revenue"
     }
   },
   "general": {

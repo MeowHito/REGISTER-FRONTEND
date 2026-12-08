@@ -31,12 +31,61 @@ const REG_STATUS = {
     closedRegistration: { key: 'general.closedRegistration', className: 'bg-[rgba(0,0,0,0.06)] text-[#6e6e73]', dot: 'bg-[#a1a1a6]' },
 };
 
-// The price a runner pays today: the pricing phase on sale now, else the distance's base price.
-const currentPrice = (eventType) => {
+const fmtDate = (v) => (v ? dayjs(v).format(SYS_DATE_FORMAT) : '-');
+
+const PHASE_STATE = {
+    current: { key: 'back.eventHub.phaseOnSale', chip: 'bg-[rgba(0,113,227,0.1)] text-[#0071e3]', row: 'bg-[rgba(0,113,227,0.05)]' },
+    full: { key: 'back.eventHub.phaseFull', chip: 'bg-[rgba(255,59,48,0.1)] text-[#c9251c]', row: '' },
+    ended: { key: 'back.eventHub.phaseEnded', chip: 'bg-[rgba(0,0,0,0.06)] text-[#6e6e73]', row: '' },
+    upcoming: { key: null, chip: '', row: '' },
+};
+
+/**
+ * A distance's whole price list in sale order — every pricing phase (Early Bird…) then the regular
+ * price — each with its dates, sales and state. Mirrors the backend: once registration is open, the
+ * first phase that has not ended and still has quota is on sale; with none left, the regular price is.
+ * `sales` are the overview's salesByPricing rows (paid + unpaid-but-holding count toward a quota).
+ */
+const priceList = (et, regStart, regEnd, sales) => {
     const now = dayjs();
-    const phase = (eventType?.pricing || []).find((p) =>
-        (!p.startDate || !now.isBefore(dayjs(p.startDate))) && (!p.endDate || !now.isAfter(dayjs(p.endDate))));
-    return phase ? { price: phase.price, phase: phase.paymentName } : { price: eventType?.price, phase: null };
+    const opened = !regStart || !now.isBefore(regStart);
+    const closed = !!regEnd && now.isAfter(regEnd);
+    const salesOf = (pricingId) => sales.find((s) => s.eventTypeId === et.id && (s.pricingId ?? null) === pricingId);
+    const taken = (row) => (row ? Number(row.paid || 0) + Number(row.reserved || 0) : 0);
+
+    const phases = [...(et.pricing || [])].sort((a, b) => dayjs(a.endDate || '9999-12-31').valueOf() - dayjs(b.endDate || '9999-12-31').valueOf());
+    const isEnded = (p) => !!p.endDate && now.isAfter(dayjs(p.endDate));
+    const current = opened && !closed ? phases.findIndex((p) => !isEnded(p) && p.quota != null && !p.isQuotaFull) : -1;
+
+    const rows = phases.map((p, i) => {
+        const sold = salesOf(p.id);
+        let state = 'upcoming';
+        if (closed || isEnded(p)) state = 'ended';
+        else if (p.isQuotaFull) state = 'full';
+        else if (i === current) state = 'current';
+        return { key: p.id, name: p.paymentName, price: p.price, start: p.startDate, end: p.endDate, quota: p.quota, sold: taken(sold), state };
+    });
+
+    // Phases deleted after they sold: the runners stay, so the numbers still add up.
+    sales.filter((s) => s.eventTypeId === et.id && s.removed).forEach((s) => {
+        rows.push({ key: s.pricingId, name: null, removed: true, price: null, sold: taken(s), state: 'ended' });
+    });
+
+    const lastEnd = phases.length ? phases[phases.length - 1].endDate : null;
+    let regularState = 'upcoming';
+    if (closed) regularState = 'ended';
+    else if (opened && current === -1) regularState = et.isQuotaFull ? 'full' : 'current';
+    rows.push({
+        key: 'regular',
+        regular: true,
+        price: et.price,
+        start: lastEnd ? dayjs(lastEnd).add(1, 'day') : regStart,
+        end: regEnd,
+        sold: taken(salesOf(null)),
+        state: regularState,
+    });
+
+    return rows;
 };
 
 // A div, not a span: index.css zeroes padding on every span.
@@ -69,7 +118,7 @@ const Kpi = ({ label, value, sub, progress, color = BLUE, loading }) => (
     <div className="min-w-0 px-5 py-3">
         <div className="text-xs text-[#6e6e73] mb-0.5">{label}</div>
         <div className="text-[20px] leading-tight font-bold text-[#1d1d1f] tabular-nums truncate">{loading ? '…' : value}</div>
-        {sub && <div className="text-xs text-[#6e6e73] mt-0.5 truncate">{sub}</div>}
+        {sub && <div className="text-xs text-[#6e6e73] mt-0.5 line-clamp-2" title={sub}>{sub}</div>}
         {progress != null && (
             <Progress percent={progress} showInfo={false} size="small" strokeColor={color} trailColor="#ececf0" className="!m-0 !mt-2" />
         )}
@@ -116,6 +165,19 @@ export default function StarredEventView({ record, actions, editable, onToggleSt
     }
 
     const eventTypes = event?.eventTypes || [];
+    const sales = od?.salesByPricing || [];
+    const reserved = sales.reduce((sum, s) => sum + Number(s.reserved || 0), 0);
+    // Questions live on the event and on each distance; count each once.
+    const questionCount = new Set([
+        ...(event?.selectionFields || []).map((q) => q.id),
+        ...eventTypes.flatMap((et) => (et.selectionFields || []).map((q) => q.id)),
+    ]).size;
+    const revenueParts = od ? [
+        `${t('back.eventHub.registrationFee')} ${baht(od.totalRegistrationFee)}`,
+        `${t('back.eventHub.shippingFee')} ${baht(od.totalShippingFee)}`,
+        (od.totalAddOnRevenue || (event?.addOns || []).length) ? `${t('back.eventHub.addOns')} ${baht(od.totalAddOnRevenue)}` : null,
+        od.totalDiscount ? `${t('back.eventHub.discount')} -${baht(od.totalDiscount)}` : null,
+    ].filter(Boolean).join(' · ') : null;
     const shirtTypes = event?.shirtTypes || [];
     const addOns = (event?.addOns || []).filter((a) => a.active !== false);
     const deleteAction = actions.find((a) => a.key === 'delete');
@@ -193,7 +255,10 @@ export default function StarredEventView({ record, actions, editable, onToggleSt
                 <Kpi
                     label={t('back.eventHub.paid')}
                     value={num(paid)}
-                    sub={registered ? t('back.eventHub.ofRegistered', { percent: pct(paid, registered) }) : null}
+                    sub={[
+                        registered ? t('back.eventHub.ofRegistered', { percent: pct(paid, registered) }) : null,
+                        reserved ? t('back.eventHub.pendingPay', { count: num(reserved) }) : null,
+                    ].filter(Boolean).join(' · ') || null}
                     progress={registered ? pct(paid, registered) : null}
                     color="#34c759"
                     loading={statsLoading && !od}
@@ -201,7 +266,7 @@ export default function StarredEventView({ record, actions, editable, onToggleSt
                 <Kpi
                     label={t('back.eventHub.revenue')}
                     value={od ? baht(od.totalNetRevenue) : '-'}
-                    sub={od ? `${t('back.eventHub.registrationFee')} ${baht(od.totalRegistrationFee)} · ${t('back.eventHub.shippingFee')} ${baht(od.totalShippingFee)}` : null}
+                    sub={revenueParts}
                     loading={statsLoading && !od}
                 />
                 <Kpi
@@ -214,7 +279,7 @@ export default function StarredEventView({ record, actions, editable, onToggleSt
             </div>
 
             <Spin spinning={eventLoading && !event}>
-                <div className="grid grid-cols-1 lg:grid-cols-3 lg:divide-x divide-[#e5e5ea] lg:h-[360px]">
+                <div className="grid grid-cols-1 lg:grid-cols-3 lg:divide-x divide-[#e5e5ea] lg:h-[420px]">
                     <Panel icon={<CalendarOutlined />} title={t('back.eventHub.eventInfo')}>
                         <InfoRow icon={<CalendarOutlined />} label={t('back.event.home.eventDate')}>
                             <span className="tabular-nums">{record.eventDate ? dayjs(record.eventDate).format(`${SYS_DATE_FORMAT} · HH:mm`) : '-'}</span>
@@ -237,28 +302,52 @@ export default function StarredEventView({ record, actions, editable, onToggleSt
 
                     <Panel icon={<FlagOutlined />} title={t('back.eventHub.distances')} count={eventTypes.length} className="border-t lg:border-t-0 border-[#e5e5ea]">
                         {eventTypes.length ? eventTypes.map((et) => {
-                            const { price, phase } = currentPrice(et);
+                            const rows = priceList(et, start, end, sales);
                             const sold = od?.participantByEventType?.[et.name]?.participant ?? 0;
                             const quota = et.quota || od?.participantByEventType?.[et.name]?.capacityByEventType || 0;
+                            const extras = [
+                                et.eventDate && t('back.eventHub.startTime', { time: dayjs(et.eventDate).format('HH:mm') }),
+                                et.isTeam && t(et.teamPricing === 'PER_TEAM' ? 'back.eventHub.teamPerTeam' : 'back.eventHub.teamPerPerson', { size: et.teamSize || '-' }),
+                                (et.ageGroups || []).length ? t('back.eventHub.ageGroups', { count: et.ageGroups.length }) : null,
+                            ].filter(Boolean);
                             return (
-                                <div key={et.id} className="py-2 border-b border-[#f0f0f2] last:border-0">
+                                <div key={et.id} className="py-2.5 border-b border-[#f0f0f2] last:border-0">
                                     <div className="flex items-baseline justify-between gap-3">
                                         <span className="min-w-0 truncate text-[13px] font-semibold text-[#1d1d1f]" title={et.name}>{et.name}</span>
-                                        <span className="shrink-0 text-[13px] font-semibold text-[#1d1d1f] tabular-nums">
-                                            {Number(price) ? baht(price) : t('back.eventHub.free')}
-                                        </span>
-                                    </div>
-                                    <div className="flex items-center justify-between gap-3 mt-1 text-xs text-[#6e6e73]">
-                                        <span className="tabular-nums">
+                                        <span className="shrink-0 text-xs text-[#6e6e73] tabular-nums">
                                             {quota ? t('back.eventHub.soldOfQuota', { sold: num(sold), quota: num(quota) }) : t('back.eventHub.soldNoQuota', { sold: num(sold) })}
                                         </span>
-                                        <span className="truncate">
-                                            {[phase, et.eventDate && dayjs(et.eventDate).format('HH:mm')].filter(Boolean).join(' · ')}
-                                        </span>
                                     </div>
+                                    {extras.length > 0 && <div className="text-xs text-[#6e6e73] mt-0.5 truncate">{extras.join(' · ')}</div>}
                                     {quota > 0 && (
-                                        <Progress percent={pct(sold, quota)} showInfo={false} size="small" strokeColor={BLUE} trailColor="#ececf0" className="!m-0 !mt-1.5" />
+                                        <Progress percent={pct(sold, quota)} showInfo={false} size="small" strokeColor={BLUE} trailColor="#ececf0" className="!m-0 !mt-1" />
                                     )}
+                                    <div className="mt-1.5 flex flex-col gap-0.5">
+                                        {rows.map((r) => {
+                                            const st = PHASE_STATE[r.state];
+                                            const name = r.regular ? t('back.eventHub.regularPrice') : r.removed ? t('back.eventHub.removedPhase') : (r.name || t('back.eventHub.pricingPhases'));
+                                            const dates = r.removed ? null : `${fmtDate(r.start)} – ${fmtDate(r.end)}`;
+                                            const soldText = r.quota != null
+                                                ? t('back.eventHub.phaseSoldOfQuota', { sold: num(r.sold), quota: num(r.quota) })
+                                                : t('back.eventHub.phaseSold', { sold: num(r.sold) });
+                                            return (
+                                                <div key={r.key} className={`flex items-start justify-between gap-3 px-2 py-1 -mx-2 rounded-lg ${st.row}`}>
+                                                    <div className="min-w-0">
+                                                        <div className="flex items-center gap-1.5 min-w-0">
+                                                            <span className={`truncate text-xs font-medium ${r.state === 'ended' ? 'text-[#a1a1a6]' : 'text-[#1d1d1f]'}`} title={name}>{name}</span>
+                                                            {st.key && <Chip className={`!h-[18px] !px-1.5 !text-[10px] ${st.chip}`}>{t(st.key)}</Chip>}
+                                                        </div>
+                                                        <div className="text-[11px] text-[#6e6e73] tabular-nums truncate">
+                                                            {[dates, soldText].filter(Boolean).join(' · ')}
+                                                        </div>
+                                                    </div>
+                                                    <span className={`shrink-0 text-[13px] font-semibold tabular-nums ${r.state === 'ended' ? 'text-[#a1a1a6] line-through' : 'text-[#1d1d1f]'}`}>
+                                                        {r.price == null ? '-' : Number(r.price) ? baht(r.price) : t('back.eventHub.free')}
+                                                    </span>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
                                 </div>
                             );
                         }) : <Empty>{t('back.eventHub.notSet')}</Empty>}
@@ -301,7 +390,8 @@ export default function StarredEventView({ record, actions, editable, onToggleSt
                         <div className="flex flex-wrap gap-1.5 mt-3 pt-3 border-t border-[#f0f0f2]">
                             {[
                                 ['pricingPhases', event?.paymentTypes?.length],
-                                ['questions', event?.selectionFields?.length],
+                                ['questions', questionCount],
+                                ['questionnaires', event?.questionSections?.length],
                                 ['conditions', event?.eventConditions?.length],
                                 ['details', event?.eventDetails?.length],
                             ].map(([key, count]) => (

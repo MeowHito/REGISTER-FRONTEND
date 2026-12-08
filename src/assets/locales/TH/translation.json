@@ -2772,7 +2772,21 @@
       "questions": "คำถาม",
       "conditions": "ข้อตกลง",
       "details": "หัวข้อรายละเอียด",
-      "notSet": "ยังไม่ได้ตั้งค่า"
+      "notSet": "ยังไม่ได้ตั้งค่า",
+      "regularPrice": "ราคาปกติ",
+      "removedPhase": "รอบราคาที่ลบแล้ว",
+      "phaseOnSale": "กำลังขาย",
+      "phaseFull": "เต็มแล้ว",
+      "phaseEnded": "สิ้นสุดแล้ว",
+      "phaseSold": "ขายแล้ว {{sold}}",
+      "phaseSoldOfQuota": "ขายแล้ว {{sold}}/{{quota}}",
+      "pendingPay": "รอชำระ {{count}}",
+      "discount": "ส่วนลด",
+      "startTime": "ปล่อยตัว {{time}}",
+      "teamPerTeam": "ทีม {{size}} คน · ราคาต่อทีม",
+      "teamPerPerson": "ทีม {{size}} คน · ราคาต่อคน",
+      "ageGroups": "รุ่นอายุ {{count}} รุ่น",
+      "questionnaires": "แบบสอบถามสปอนเซอร์"
     },
     "workspace": {
       "switchConfirmTitle": "เปลี่ยนอีเวนต์ที่จัดการ?",
@@ -2841,7 +2855,9 @@
       "allDistances": "ทุกระยะ",
       "otherProvinces": "จังหวัดอื่น ({{count}})",
       "starHint": "กดดาวที่หน้าอีเวนต์เพื่อเลือกอีเวนต์ค้างไว้",
-      "monthly": "รายเดือน"
+      "monthly": "รายเดือน",
+      "afterDiscount": "หักส่วนลดแล้ว {{amount}}",
+      "phaseTooltip": "{{name}} {{price}} — ชำระแล้ว {{paid}} · รอชำระ {{reserved}} · รายได้ {{revenue}}"
     }
   },
   "general": {

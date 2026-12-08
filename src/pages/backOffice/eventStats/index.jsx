@@ -132,7 +132,31 @@ export default function EventStats() {
     };
   }, [od, timelineMode, t]);
 
-  const distanceRows = distances.map((d) => ({ ...d, paidLabel: `${t("back.stats.paid")} ${fmtNumber(d.paid)}` }));
+  // Paid runners per pricing phase of each distance (Early Bird…, then the regular price).
+  const phasesOf = (eventTypeId) => (od?.salesByPricing || [])
+    .filter((s) => s.eventTypeId === eventTypeId)
+    .map((s) => {
+      let label = s.name || t("back.eventHub.pricingPhases");
+      if (s.removed) label = t("back.eventHub.removedPhase");
+      else if (!s.pricingId) label = t("back.eventHub.regularPrice");
+      return {
+        key: s.pricingId || "regular",
+        label,
+        value: s.paid,
+        tooltip: t("back.stats.phaseTooltip", {
+          name: label,
+          price: s.price == null ? "-" : fmtBaht(s.price),
+          paid: fmtNumber(s.paid),
+          reserved: fmtNumber(s.reserved),
+          revenue: fmtBaht(s.revenue),
+        }),
+      };
+    });
+  const distanceRows = distances.map((d) => ({
+    ...d,
+    paidLabel: `${t("back.stats.paid")} ${fmtNumber(d.paid)}`,
+    phases: d.id ? phasesOf(d.id) : [],
+  }));
 
   // ---- Payments ----
   const methodRows = useMemo(() => {
@@ -262,7 +286,7 @@ export default function EventStats() {
       {viewSwitch}
 
       {/* Headline numbers */}
-      <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7">
+      <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-8">
         <Kpi
           label={t("back.stats.registered")}
           value={fmtNumber(registered)}
@@ -279,7 +303,12 @@ export default function EventStats() {
         <Kpi label={t("back.dashboard.pending")} value={fmtNumber(rd?.pendingPayment)} sub={t("back.stats.holdingSlots")} />
         <Kpi label={t("back.dashboard.registrationFee")} value={fmtBaht(od?.totalRegistrationFee)} />
         <Kpi label={t("back.dashboard.deliveryFee")} value={fmtBaht(od?.totalShippingFee)} />
-        <Kpi label={t("back.dashboard.netAmount")} value={fmtBaht(od?.totalNetRevenue)} />
+        <Kpi label={t("back.dashboard.addOnRevenueTotal")} value={fmtBaht(od?.totalAddOnRevenue)} />
+        <Kpi
+          label={t("back.dashboard.netAmount")}
+          value={fmtBaht(od?.totalNetRevenue)}
+          sub={od?.totalDiscount ? t("back.stats.afterDiscount", { amount: fmtBaht(od.totalDiscount) }) : undefined}
+        />
         <Kpi
           label={t("back.stats.window")}
           value={`${od?.progressOperation ?? 0}%`}
