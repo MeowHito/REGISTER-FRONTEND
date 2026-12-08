@@ -228,9 +228,19 @@ const EventCalendar = () => {
     setMonthMode(false);
     resetPage();
   };
+  // The ‹ › arrows move the listed range with the grid: in week mode the selected week follows to
+  // the same day of the new month (today when landing back on the current month).
   const changeViewMonth = (m) => {
-    setViewMonth(m.startOf("month"));
-    if (monthMode) resetPage();
+    const month = m.startOf("month");
+    setViewMonth(month);
+    if (!monthMode) {
+      setSelectedDate(
+        month.isSame(dayjs(), "month")
+          ? dayjs()
+          : month.date(Math.min(selectedDate.date(), month.daysInMonth()))
+      );
+    }
+    resetPage();
   };
   const handleSearch = () => {
     setEventName(keyword.trim() || null);
