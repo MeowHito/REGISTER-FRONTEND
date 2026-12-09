@@ -2,6 +2,7 @@ import { Layout, Spin } from 'antd'
 import { Content } from 'antd/es/layout/layout'
 import Header from 'components/header'
 import AnnouncementBanner from 'components/announcementBanner'
+import ProfileGate from 'components/profileGate'
 import React from 'react'
 import { useSelector } from 'react-redux'
 import { Outlet, useLocation } from 'react-router-dom'
@@ -15,6 +16,7 @@ export default function MainLayout() {
   const isBackOffice = isBackOfficePath(pathname);
   return (
     <>
+      <ProfileGate />
       {loading &&
         <div className="flex justify-center items-center h-screen w-screen bg-black opacity-50 absolute z-50">
           <Spin className="center" />

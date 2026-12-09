@@ -1,4 +1,4 @@
-import { Button, Checkbox, Col, notification, Row, Spin, Switch } from "antd";
+import { Alert, Button, Checkbox, Col, notification, Row, Spin, Switch } from "antd";
 import {
   BankOutlined,
   CarOutlined,
@@ -37,12 +37,16 @@ import PhoneInput from "components/phoneInput";
 import { validateIDCard } from "utils/validate";
 import useMe from "hooks/useMe";
 import { useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import { needsProfileUpdate } from "utils/profile";
 import { toStartOfDayISO } from "utils/format";
 
 function Profile() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  // Sent here by ProfileGate: say why, and go back where they were heading once saved.
+  const { state: routeState } = useLocation();
+  const returnTo = routeState?.completeProfile ? routeState.returnTo : null;
   const [form] = CommonForm.useForm();
   const dispatch = useDispatch();
   const qc = useQueryClient();
@@ -96,6 +100,11 @@ function Profile() {
       });
       document.activeElement?.blur?.();
       await qc.invalidateQueries({ queryKey: ["me"] });
+      const fresh = qc.getQueryData(["me"]);
+      if (returnTo && returnTo !== "/setting" && !needsProfileUpdate(fresh)) {
+        navigate(returnTo, { replace: true });
+        return;
+      }
       setTimeout(() => globalThis.scrollTo({ top: 0, behavior: "smooth" }), 0);
     },
     (err) => {
@@ -261,6 +270,14 @@ function Profile() {
       >
         {/* minmax(0,1fr): a wide child (the postcode step chips) must not widen the column past the screen. */}
         <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
+          {needsProfileUpdate(me) && (
+            <Alert
+              type="warning"
+              showIcon
+              message={<span className="font-semibold">{t("back.setting.profile.completeTitle")}</span>}
+              description={t("back.setting.profile.completeDesc")}
+            />
+          )}
           <SectionCard
             icon={<IdcardOutlined />}
             tone="blue"
