@@ -59,6 +59,29 @@ const masterService = {
     });
   },
 
+  useMutationVerifyPasswordOtp(onSuccess, onError) {
+    return useMutation({
+      mutationFn: async ({ email, otp }) => {
+        const res = await createRequest.post(`${PUBLIC_API}/verifyPasswordOtp`, { email, otp });
+        return res.data;
+      },
+      onSuccess,
+      onError,
+    });
+  },
+
+  /** Sets the new password with the mailed code; the backend logs the user in (cookie). */
+  useMutationResetPasswordWithOtp(onSuccess, onError) {
+    return useMutation({
+      mutationFn: async ({ email, otp, npw }) => {
+        const res = await createRequest.post(`${PUBLIC_API}/resetPasswordWithOtp`, { email, otp, npw });
+        return res.data;
+      },
+      onSuccess,
+      onError,
+    });
+  },
+
   useMutationSendContactEmail(onSuccess, onError) {
     return useMutation({
       mutationFn: async ({ values }) => {
