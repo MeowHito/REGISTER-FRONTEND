@@ -18,11 +18,14 @@ const AUTH_THEME = {
     borderRadius: 8,
     colorBorder: "#E2E8F0",
     colorTextPlaceholder: "#71717A",
-    controlHeightLG: 46,
+    // Big fields and buttons on every screen: easy to hit on a phone, and 18px text
+    // keeps iOS from zooming into a focused input.
+    controlHeightLG: 56,
+    fontSizeLG: 18,
   },
   components: {
     Button: { primaryShadow: "none", fontWeight: 600 },
-    Form: { labelFontSize: 14, verticalLabelPadding: "0 0 6px", itemMarginBottom: 16 },
+    Form: { labelFontSize: 16, verticalLabelPadding: "0 0 8px", itemMarginBottom: 20 },
   },
 };
 
@@ -126,7 +129,7 @@ export default function AuthLayout({ panel = "runner", panelSide = "left", onHom
           </nav>
 
           <section
-            className={`w-full ${wide ? "max-w-lg" : "max-w-md"} mx-auto lg:my-auto px-5 py-6 lg:px-0 lg:py-8 flex flex-col gap-5 lg:gap-6`}
+            className={`w-full ${wide ? "max-w-[640px]" : "max-w-[560px]"} mx-auto lg:my-auto px-5 py-6 lg:px-8 lg:py-10 flex flex-col gap-6 lg:gap-8`}
           >
             {children}
           </section>
@@ -143,7 +146,7 @@ export default function AuthLayout({ panel = "runner", panelSide = "left", onHom
 /** Page heading + subtitle used at the top of every auth form. */
 export function AuthHeading({ title, subtitle, subtitleOnPhone = true }) {
   return (
-    <header className="flex flex-col gap-1.5">
+    <header className="flex flex-col gap-2">
       <h1 className="auth-title">{title}</h1>
       {/* subtitleOnPhone=false: desktop only (below lg the layout is the phone one) */}
       {subtitle && <p className={`auth-subtitle ${subtitleOnPhone ? "" : "hidden lg:block"}`}>{subtitle}</p>}

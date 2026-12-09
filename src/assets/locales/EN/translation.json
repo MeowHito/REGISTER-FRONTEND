@@ -908,6 +908,8 @@
       "forgot": "Forgot password?",
       "or": "or",
       "loginError": "Incorrect email or password. Please click \"Forgot password\" to reset your password.",
+      "firstPasswordNote": "This account was moved from the old registration system and has no password for the new one yet. Press the button below and we'll email a 4-digit code so you can set a password. You can also log in with Google / LINE / Facebook using the same email.",
+      "setPasswordButton": "Set a new password",
       "noOrganizerAccount": "Don't have an organizer account?"
     },
     "register": {

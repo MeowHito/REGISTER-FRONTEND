@@ -198,10 +198,10 @@ function Forgot() {
       )}
 
       {step === "code" && (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-5">
           <div className="auth-note">{t("back.forgot.codeSentTo", { email })}</div>
 
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-2">
             <label htmlFor="forgot-code" className="auth-label">{t("back.forgot.codeLabel")}</label>
             <Input
               id="forgot-code"
@@ -216,7 +216,7 @@ function Forgot() {
               disabled={isLoading}
               status={codeError ? "error" : undefined}
               aria-invalid={!!codeError}
-              style={{ textAlign: "center", fontSize: 30, fontWeight: 700, letterSpacing: "0.6em", paddingLeft: "0.6em" }}
+              className="auth-code-input"
               onChange={(e) => submitCode(e.target.value.replace(/\D/g, "").slice(0, 4))}
               onPaste={(e) => {
                 const pasted = findCode(e.clipboardData.getData("text"));
@@ -233,18 +233,18 @@ function Forgot() {
             {t("back.forgot.pasteCode")}
           </Button>
 
-          <div className="flex items-center justify-between text-sm">
+          <div className="flex items-center justify-between gap-3">
             <button
               type="button"
-              className="auth-link"
+              className="auth-link auth-text-btn"
               onClick={() => { setStep("email"); setCode(""); setCodeError(""); }}
             >
               {t("back.forgot.changeEmail")}
             </button>
             {cooldown > 0 ? (
-              <span className="text-gray-500">{t("back.forgot.resendIn", { seconds: cooldown })}</span>
+              <span className="auth-text-btn text-gray-500">{t("back.forgot.resendIn", { seconds: cooldown })}</span>
             ) : (
-              <button type="button" className="auth-link" disabled={isLoading} onClick={() => sendCode(email)}>
+              <button type="button" className="auth-link auth-text-btn" disabled={isLoading} onClick={() => sendCode(email)}>
                 {t("back.forgot.resend")}
               </button>
             )}

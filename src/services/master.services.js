@@ -59,6 +59,27 @@ const masterService = {
     });
   },
 
+  /** Login page: does this email belong to an account that still needs its first password? */
+  useMutationLoginEmailStatus() {
+    return useMutation({
+      mutationFn: async (email) => {
+        const res = await createRequest.post(`${PUBLIC_API}/loginEmailStatus`, { email });
+        return res.data;
+      },
+    });
+  },
+
+  useMutationSendPasswordSetupCode(onSuccess, onError) {
+    return useMutation({
+      mutationFn: async (email) => {
+        const res = await createRequest.post(`${PUBLIC_API}/sendPasswordSetupCode`, { email });
+        return res.data;
+      },
+      onSuccess,
+      onError,
+    });
+  },
+
   useMutationVerifyPasswordOtp(onSuccess, onError) {
     return useMutation({
       mutationFn: async ({ email, otp }) => {

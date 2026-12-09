@@ -110,15 +110,15 @@
   font-size: 13px;
 }
 .auth-footer {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 18px;
   color: var(--auth-outline);
 }
 
 .auth-title {
   margin: 0;
-  font-size: 28px;
-  line-height: 38px;
+  font-size: 30px;
+  line-height: 40px;
   font-weight: 500;
   letter-spacing: -0.25px;
   color: var(--auth-ink);
@@ -126,14 +126,54 @@
 }
 .auth-subtitle {
   margin: 0;
-  font-size: 14px;
-  line-height: 22px;
+  font-size: 16px;
+  line-height: 26px;
   color: var(--auth-ink-variant);
   text-wrap: pretty;
 }
 .auth-link {
   color: var(--auth-primary) !important;
   font-weight: 500;
+}
+/* Text-only buttons/links in a row under a field ("change email", "resend"):
+   a 44px-high hit area for thumbs without looking like a button. */
+.auth-text-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 16px;
+}
+
+/* The 4-digit code box on the forgot page. */
+.auth-shell .auth-code-input {
+  height: 72px;
+  text-align: center;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: 0.6em;
+  padding-left: 0.6em;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 1024px) {
+  .auth-title {
+    font-size: 40px;
+    line-height: 52px;
+    letter-spacing: -0.5px;
+  }
+  .auth-subtitle {
+    font-size: 17px;
+    line-height: 28px;
+  }
+  .auth-home-btn {
+    padding: 10px 18px;
+    font-size: 15px;
+    line-height: 22px;
+  }
+  .auth-shell .auth-code-input {
+    height: 88px;
+    font-size: 44px;
+  }
 }
 /* main.css strips underlines from every <a>; this one is meant to keep it. */
 .auth-shell a.auth-link--underline {
@@ -147,12 +187,12 @@
 .auth-switch {
   margin: 0;
   text-align: center;
-  font-size: 14px;
-  line-height: 22px;
+  font-size: 16px;
+  line-height: 26px;
   color: var(--auth-ink-variant);
 }
 .auth-label {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 500;
   color: var(--auth-ink);
 }
@@ -163,14 +203,14 @@
 /* Room between a field's error and the next label / the submit button. */
 .auth-shell .ant-form-item-explain {
   padding: 4px 0 10px;
-  font-size: 13px;
-  line-height: 18px;
+  font-size: 15px;
+  line-height: 22px;
   text-wrap: pretty;
 }
 .auth-shell .ant-input-prefix {
   color: var(--auth-outline);
-  font-size: 18px;
-  margin-inline-end: 8px;
+  font-size: 20px;
+  margin-inline-end: 10px;
 }
 /* App.css pins checkbox rows to 32px; the terms line wraps on phones. */
 .auth-shell .ant-form-item-control-input-content .ant-checkbox-wrapper {
@@ -184,8 +224,8 @@
 }
 .auth-error {
   margin-top: 6px;
-  font-size: 13px;
-  line-height: 18px;
+  font-size: 15px;
+  line-height: 22px;
   color: #ba1a1a;
 }
 
@@ -194,7 +234,7 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--auth-outline);
 }
@@ -220,12 +260,13 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
+  min-height: 48px;
   padding: 10px 12px;
   border-radius: 8px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--auth-ink-variant);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 500;
   cursor: pointer;
   transition: color 120ms ease-out, background-color 120ms ease-out;
@@ -248,12 +289,12 @@
 
 /* Note shown when finishing a Google/LINE/Facebook signup */
 .auth-note {
-  padding: 12px 14px;
-  border-radius: 8px;
+  padding: 14px 16px;
+  border-radius: 10px;
   background: #dbeafe;
   color: #002b8c;
-  font-size: 14px;
-  line-height: 22px;
+  font-size: 16px;
+  line-height: 26px;
   word-break: break-word;
 }
 

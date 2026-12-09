@@ -1,6 +1,6 @@
 import { Button, Input } from "antd";
 import { AlertSuccessLogin } from "components/alert";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import masterService from "services/master.services";
 import { useTranslation } from "react-i18next";
@@ -13,6 +13,7 @@ import AuthLayout, { AuthHeading, AuthSwitchLink } from "components/authLayout";
 import { useQueryClient } from "@tanstack/react-query";
 
 const preloadRegister = () => import("pages/backOffice/register");
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function Login({ organizerMode = false }) {
   const { t } = useTranslation();
@@ -27,6 +28,39 @@ function Login({ organizerMode = false }) {
   // Per-field messages ("required") plus a form-level one (wrong email/password, network).
   const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
+  // An account moved over from the old system has no password: once its email is typed, the
+  // password box gives way to a "set a password" button.
+  const [needsPassword, setNeedsPassword] = useState(false);
+  const latestEmail = useRef("");
+
+  const { mutate: checkEmailStatus } = masterService.useMutationLoginEmailStatus();
+
+  useEffect(() => {
+    const value = email.trim();
+    latestEmail.current = value;
+    if (!EMAIL_RE.test(value)) {
+      setNeedsPassword(false);
+      return undefined;
+    }
+    const timer = setTimeout(() => {
+      checkEmailStatus(value, {
+        // Only the answer for what is in the box now counts.
+        onSuccess: (res) => latestEmail.current === value && setNeedsPassword(!!res?.data?.needsPassword),
+        onError: () => latestEmail.current === value && setNeedsPassword(false),
+      });
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [email, checkEmailStatus]);
+
+  const goToSetPassword = () => navigate("/forgot", { state: { email: email.trim(), firstPassword: true } });
+  const { mutate: sendSetupCode } = masterService.useMutationSendPasswordSetupCode(
+    () => { setIsLoading(false); goToSetPassword(); },
+    () => { setIsLoading(false); goToSetPassword(); }
+  );
+  const handleSetPassword = () => {
+    setIsLoading(true);
+    sendSetupCode(email.trim());
+  };
 
   const { mutate: postLogin } = masterService.useMutationLogin(
     (res) => {
@@ -82,11 +116,11 @@ function Login({ organizerMode = false }) {
 
       {/* A real form so "Go"/Enter on the phone keyboard logs in. */}
       <form
-        className="flex flex-col gap-4"
+        className="flex flex-col gap-5"
         noValidate
-        onSubmit={(e) => { e.preventDefault(); handleLogin(); }}
+        onSubmit={(e) => { e.preventDefault(); if (needsPassword) handleSetPassword(); else handleLogin(); }}
       >
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-2">
           <label htmlFor="login-email" className="auth-label">{t("general.email")}</label>
           <Input
             id="login-email"
@@ -105,34 +139,45 @@ function Login({ organizerMode = false }) {
           {errors.email && <div className="auth-error" role="alert">{errors.email}</div>}
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          <div className="flex items-center justify-between">
-            <label htmlFor="login-password" className="auth-label">{t("general.password")}</label>
-            <Link to="/forgot" className="auth-link text-xs">{t("back.login.forgot")}</Link>
-          </div>
-          <Input.Password
-            id="login-password"
-            size="large"
-            prefix={<LockOutlined />}
-            placeholder={t("back.auth.passwordPlaceholder")}
-            value={password}
-            autoComplete="current-password"
-            status={errors.password || errors.form ? "error" : undefined}
-            aria-invalid={!!(errors.password || errors.form)}
-            onChange={(e) => { setPassword(e.target.value); clearError("password"); }}
-          />
-          {errors.password && <div className="auth-error" role="alert">{errors.password}</div>}
-          {errors.form && <div className="auth-error" role="alert">{errors.form}</div>}
-        </div>
+        {needsPassword ? (
+          <>
+            <div className="auth-note" role="status">{t("back.login.firstPasswordNote")}</div>
+            <Button type="primary" size="large" htmlType="submit" block loading={isLoading} className="mt-1">
+              {t("back.login.setPasswordButton")}
+            </Button>
+          </>
+        ) : (
+          <>
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center justify-between">
+                <label htmlFor="login-password" className="auth-label">{t("general.password")}</label>
+                <Link to="/forgot" className="auth-link text-[15px]">{t("back.login.forgot")}</Link>
+              </div>
+              <Input.Password
+                id="login-password"
+                size="large"
+                prefix={<LockOutlined />}
+                placeholder={t("back.auth.passwordPlaceholder")}
+                value={password}
+                autoComplete="current-password"
+                status={errors.password || errors.form ? "error" : undefined}
+                aria-invalid={!!(errors.password || errors.form)}
+                onChange={(e) => { setPassword(e.target.value); clearError("password"); }}
+              />
+              {errors.password && <div className="auth-error" role="alert">{errors.password}</div>}
+              {errors.form && <div className="auth-error" role="alert">{errors.form}</div>}
+            </div>
 
-        <Button type="primary" size="large" htmlType="submit" block loading={isLoading} className="mt-1">
-          {t("back.login.login")}
-        </Button>
+            <Button type="primary" size="large" htmlType="submit" block loading={isLoading} className="mt-1">
+              {t("back.login.login")}
+            </Button>
+          </>
+        )}
       </form>
 
       <div className="auth-divider">{t("back.auth.orLoginWith")}</div>
 
-      <div className="flex flex-col gap-2.5">
+      <div className="flex flex-col gap-3">
         <GoogleLogin />
         <LineLogin />
         <FacebookLogin />
