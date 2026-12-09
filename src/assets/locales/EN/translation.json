@@ -893,6 +893,8 @@
       "forgot": "Forgot password?",
       "or": "or",
       "loginError": "Incorrect email or password. Please click \"Forgot password\" to reset your password.",
+      "passwordSetupTitle": "Check your email",
+      "passwordSetupText": "The account {{email}} was moved from the old registration system and has no password yet. We have sent a link to set your password to this address (valid for 24 hours). If you can't find it, please check your spam folder.",
       "noOrganizerAccount": "Don't have an organizer account?"
     },
     "register": {

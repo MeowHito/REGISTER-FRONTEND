@@ -1,5 +1,5 @@
 import { Button, Input } from "antd";
-import { AlertSuccessLogin } from "components/alert";
+import { AlertSuccess, AlertSuccessLogin } from "components/alert";
 import React, { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import masterService from "services/master.services";
@@ -37,6 +37,15 @@ function Login({ organizerMode = false }) {
         AlertSuccessLogin({});
         sessionStorage.removeItem('returnUrl');
         navigate(returnUrl);
+      } else if (res?.data?.code === "PASSWORD_SETUP_SENT") {
+        // Account moved over from the old system: it has no password yet, so the backend
+        // mailed a set-password link instead of failing the login.
+        setErrors({});
+        setPassword("");
+        AlertSuccess({
+          title: t("back.login.passwordSetupTitle"),
+          text: t("back.login.passwordSetupText", { email: res.data.email }),
+        });
       } else {
         setErrors({ form: t("back.login.loginError") });
       }
