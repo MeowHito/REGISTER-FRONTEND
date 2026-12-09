@@ -65,7 +65,10 @@ function UserSetting() {
     return () => clearTimeout(timer);
   }, [nameInput]);
 
-  const queryKey = useMemo(() => ["getAllUsers", { page, limitPage, roleFilter, nameSearch }], [page, limitPage, roleFilter, nameSearch]);
+  const queryKey = useMemo(
+    () => ["getAllUsers", { page, limitPage, roleFilter, nameSearch, sortedField, order }],
+    [page, limitPage, roleFilter, nameSearch, sortedField, order]
+  );
 
   const paging = {
     size: limitPage,
@@ -162,14 +165,6 @@ function UserSetting() {
       setNationalityOption([])
     }
   }, [nationalities]);
-
-  useEffect(() => {
-    refetchUser();
-  }, [page]);
-
-  useEffect(() => {
-    refetchUser();
-  }, [sortedField, order]);
 
   const handleChange = (pagination, filters, sorter) => {
     setOrder(sorter.order == 'descend' ? 'desc' : 'asc')
@@ -470,7 +465,7 @@ function UserSetting() {
               setLimitPage(pageSize);
             },
             total: totalData,
-            pageSizeOptions: ['10', '20', '50', '100'],
+            pageSizeOptions: ['10', '25', '50', '100'],
             showSizeChanger: true
           }}
           onChange={handleChange}

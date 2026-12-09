@@ -1,5 +1,5 @@
 import { AlertError, AlertSuccess } from "components/alert";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation, keepPreviousData } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import createRequest from "utils/request";
 
@@ -245,6 +245,8 @@ const backOfficeServices = {
         const res = await createRequest.post(`/api/user/getAllUsers`, payload);
         return res.data.data;
       },
+      // Keep the current page on screen while the next one loads.
+      placeholderData: keepPreviousData,
       refetchOnWindowFocus: false,
       refetchOnReconnect: false,
     });
