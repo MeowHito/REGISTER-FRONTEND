@@ -79,34 +79,33 @@ function Slider() {
 
   const showHeroSkeleton = isLoadingSliders && images.length === 0
 
+  // The first image sits in the flow at its natural ratio (w-full h-auto), so the banner is
+  // always shown whole — no cropping on phones. Later slides are stacked over it and cover
+  // the same box.
   const Hero = (
-    <section className="relative overflow-hidden flex items-start md:items-center h-[230px] md:h-auto md:aspect-[16/5] bg-gray-100">
-      {/* Background images */}
-      <div className="absolute inset-0">
-        {showHeroSkeleton && (
-          <div className="absolute inset-0 bg-gradient-to-br from-gray-200 to-gray-100 animate-pulse" />
-        )}
-        {images.map((img, index) => (
-          <div
-            key={`hero-bg-${index}`}
-            className="absolute inset-0 bg-cover bg-center transition-opacity duration-1000"
-            style={{ backgroundImage: `url(${img})`, opacity: index === currentSlide ? 1 : 0 }}
-          />
-        ))}
-      </div>
-      <div className="absolute inset-0 bg-black/35 md:hidden" />
-      <div className="relative z-10 max-w-[1100px] mx-auto px-6 pt-12 md:py-24 text-center text-white" />
+    <section className="relative overflow-hidden bg-gray-100">
+      {showHeroSkeleton && (
+        <div className="w-full aspect-[3/1] bg-gradient-to-br from-gray-200 to-gray-100 animate-pulse" />
+      )}
+      {images.map((img, index) => (
+        <img
+          key={`hero-bg-${index}`}
+          src={img}
+          alt=""
+          className={`${index === 0 ? 'relative block w-full h-auto' : 'absolute inset-0 w-full h-full object-cover'} transition-opacity duration-1000`}
+          style={{ opacity: index === currentSlide ? 1 : 0 }}
+        />
+      ))}
     </section>
   )
 
   const SearchBar = (
     // w-full: this sits in a flex column, where mx-auto alone shrinks it to its content, so the
     // box changed width every time a filter was picked.
-    // Phones: two compact rows (province + type side by side, then the name) on see-through
-    // glass that only overlaps the banner's bottom edge, so the picture stays visible and the
-    // "upcoming events" heading below keeps its own space.
-    <div className="w-full max-w-[360px] md:max-w-screen-xl mx-auto px-3 md:px-5 -mt-11 md:-mt-10 mb-3 md:mb-0 relative z-20">
-      <div className="mobile-home-search bg-white/10 backdrop-blur-[6px] md:bg-white md:backdrop-blur-none border border-white/35 md:border-gray-200 rounded-2xl shadow-[0_8px_24px_rgba(15,23,42,0.12)] p-1.5 md:p-4 grid grid-cols-2 gap-1.5 md:flex md:flex-row md:gap-3 md:items-center">
+    // Phones: two compact rows (province + type side by side, then the name) below the banner,
+    // not over it, so the whole banner stays visible.
+    <div className="w-full max-w-[360px] md:max-w-screen-xl mx-auto px-3 md:px-5 mt-3 md:-mt-10 mb-3 md:mb-0 relative z-20">
+      <div className="mobile-home-search bg-white border border-gray-200 rounded-2xl shadow-[0_8px_24px_rgba(15,23,42,0.12)] p-1.5 md:p-4 grid grid-cols-2 gap-1.5 md:flex md:flex-row md:gap-3 md:items-center">
         <Select
           placeholder={isPhone ? t('front.home.filterProvince') : t('front.event.selectProvince')}
           allowClear

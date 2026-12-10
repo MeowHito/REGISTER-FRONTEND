@@ -76,18 +76,18 @@ const LanguageSelector = ({ className, variant }) => {
     );
   }
 
-  // Public header: a round flag button.
+  // Public header: just the flag, no round frame around it.
   return (
     <Dropdown menu={{ items, onClick: handleClick }} trigger={['click']} placement="bottomRight">
       <button
         type="button"
         aria-label={`Language: ${currentLang.label}`}
-        className={`${className || ''} inline-flex items-center justify-center shrink-0 w-9 h-9 rounded-full border border-[#E2E8F0] bg-white hover:bg-[#F1F5F9] transition-colors cursor-pointer focus-visible:!outline focus-visible:!outline-2 focus-visible:!outline-offset-2 focus-visible:!outline-brand`}
+        className={`${className || ''} inline-flex items-center justify-center shrink-0 h-9 px-1 bg-transparent border-0 cursor-pointer transition-transform active:scale-95 rounded focus-visible:!outline focus-visible:!outline-2 focus-visible:!outline-offset-2 focus-visible:!outline-brand`}
       >
         <img
           src={getFlag(currentLang.flagKey)}
           alt=""
-          className='rounded-full w-5 h-5 object-cover'
+          className='block w-[27px] h-5 object-cover rounded-[3px] shadow-[0_1px_3px_rgba(15,23,42,0.25)]'
         />
       </button>
     </Dropdown>

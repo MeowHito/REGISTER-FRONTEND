@@ -2,7 +2,6 @@ import { logo_black } from "assets";
 import { useMemo } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import LanguageSelector from "components/languageSelector";
-import CalendarDateIcon from "components/calendarDateIcon";
 import { useTranslation } from "react-i18next";
 import { useMediaQuery } from "react-responsive";
 import { Avatar, Dropdown } from "antd";
@@ -149,14 +148,15 @@ export default function Menu() {
             <img src={logo_black} alt="Logo" className="h-9 md:h-12 w-auto align-middle" />
           </Link>
 
-          {/* Phone: calendar shortcut right next to the logo */}
+          {/* Phone: calendar shortcut right next to the logo — the word, in an icon-sized chip */}
           {isTablet && (
             <Link
               to="/eventCalendar"
-              aria-label={t("front.reg.calendar")}
-              className="-ml-4 w-9 h-9 flex items-center justify-center transition-all active:scale-95"
+              className={`-ml-4 h-8 px-2.5 flex items-center justify-center rounded-lg bg-[#f3f4f6] shadow-sm text-[14px] font-semibold leading-none whitespace-nowrap transition-all active:scale-95 ${FOCUS_RING} ${
+                isActive("/eventCalendar") ? "!text-brand" : "!text-[#1d1d1f]"
+              }`}
             >
-              <CalendarDateIcon size={32} lang={currentLanguage} className="drop-shadow-sm" />
+              {t("front.reg.calendar")}
             </Link>
           )}
 
