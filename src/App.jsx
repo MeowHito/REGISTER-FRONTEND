@@ -4,6 +4,7 @@ import "./i18n";
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import Home from 'pages/front/home';
 import ScrollToTop from 'components/scrollToTop';
+import Analytics from 'components/analytics';
 import dayjs from "dayjs";
 import { useTranslation } from "react-i18next";
 import { lazy, Suspense, useEffect } from 'react';
@@ -58,6 +59,7 @@ function App() {
     <ConfigProvider locale={i18n.language === 'th' ? thTH : enUS} virtual={false}>
       <BrowserRouter>
         <ScrollToTop />
+        <Analytics />
         {/* Pages load on demand: a runner opening the home page no longer downloads the whole
             back office (charts, editors, Excel export) before seeing anything. */}
         <Suspense fallback={<div className="min-h-dvh flex items-center justify-center"><Spin /></div>}>
