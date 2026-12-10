@@ -37,6 +37,10 @@ export const backOfficeTheme = {
     colorBorderSecondary: BO.separator,
     colorBgLayout: BO.canvas,
     colorFillAlter: BO.surfaceAlt,
+    // Console text runs 2px larger than antd's default (14/12/16) so tables read easily.
+    fontSize: 16,
+    fontSizeSM: 14,
+    fontSizeLG: 18,
     borderRadius: 8,
     borderRadiusLG: 16,
     borderRadiusSM: 6,
@@ -69,7 +73,7 @@ export const backOfficeTheme = {
     Card: {
       borderRadiusLG: 16,
       colorBorderSecondary: BO.separator,
-      headerFontSize: 16,
+      headerFontSize: 18,
     },
     Input: { borderRadius: 8, controlHeight: 42, activeShadow: "0 0 0 3px rgba(0, 113, 227, 0.25)" },
     InputNumber: { borderRadius: 8, controlHeight: 42, activeShadow: "0 0 0 3px rgba(0, 113, 227, 0.25)" },
@@ -104,10 +108,10 @@ export const backOfficeTheme = {
       itemMarginInline: 8,
       itemMarginBlock: 2,
       itemHeight: 40,
-      iconSize: 16,
+      iconSize: 18,
       collapsedIconSize: 18,
       groupTitleColor: BO.textTertiary,
-      groupTitleFontSize: 11,
+      groupTitleFontSize: 13,
     },
   },
 };

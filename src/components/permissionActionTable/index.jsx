@@ -147,9 +147,9 @@ export default function PermissionActionTable({
       {(totalText || createButton || headerExtra) && (
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 px-4 md:px-5 py-4 border-b border-[#e5e5ea]">
           <div className="flex items-center gap-2.5 min-w-0">
-            <h2 className="m-0 text-[17px] font-semibold text-[#1d1d1f] truncate">{totalText}</h2>
+            <h2 className="m-0 text-[19px] font-semibold text-[#1d1d1f] truncate">{totalText}</h2>
             {totalData ? (
-              <span className="inline-flex items-center justify-center min-w-[26px] h-6 px-2 rounded-full bg-[rgba(0,0,0,0.06)] text-xs font-semibold text-[#424245]">
+              <span className="inline-flex items-center justify-center min-w-[26px] h-6 px-2 rounded-full bg-[rgba(0,0,0,0.06)] text-sm font-semibold text-[#424245]">
                 {totalData}
               </span>
             ) : null}

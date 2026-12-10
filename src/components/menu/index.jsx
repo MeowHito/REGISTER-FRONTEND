@@ -148,14 +148,15 @@ export default function Menu() {
             <img src={logo_black} alt="Logo" className="h-9 md:h-12 w-auto align-middle" />
           </Link>
 
-          {/* Phone: calendar shortcut right next to the logo — just the word */}
+          {/* Phone: calendar shortcut right next to the logo — icon + word */}
           {isTablet && (
             <Link
               to="/eventCalendar"
-              className={`-ml-4 h-8 flex items-center text-[15px] font-semibold leading-none whitespace-nowrap rounded transition-all active:scale-95 ${FOCUS_RING} ${
+              className={`-ml-4 h-9 flex items-center gap-1.5 text-[17px] font-semibold leading-none whitespace-nowrap rounded transition-all active:scale-95 ${FOCUS_RING} ${
                 isActive("/eventCalendar") ? "!text-brand" : "!text-[#1d1d1f]"
               }`}
             >
+              <MdCalendarMonth size={20} aria-hidden="true" className="shrink-0" />
               {t("front.reg.calendar")}
             </Link>
           )}

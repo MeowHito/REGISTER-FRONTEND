@@ -104,10 +104,10 @@ export default function BackOfficeLayout() {
           <Link
             to={m.path}
             title={t(`back.menu.${m.title}.name`)}
-            className="flex items-center justify-between w-full overflow-hidden whitespace-nowrap"
+            className="flex items-center justify-between gap-2 w-full overflow-hidden whitespace-nowrap"
           >
-            <span className="truncate">{t(`back.menu.${m.title}.name`)}</span>
-            {m.isNoti && <MenuItemBadge badgeKey={m.badgeKey} size="small" offset={[-2, 0]} showZero color="#8e8e93" />}
+            <span className="truncate min-w-0">{t(`back.menu.${m.title}.name`)}</span>
+            {m.isNoti && <span className="shrink-0"><MenuItemBadge badgeKey={m.badgeKey} size="small" offset={[-2, 0]} showZero color="#8e8e93" /></span>}
           </Link>
         ),
       };
@@ -174,12 +174,12 @@ export default function BackOfficeLayout() {
           <button
             type="button"
             onClick={() => setCollapsed((c) => !c)}
-            className="flex items-center gap-2 text-[13px] text-[#6e6e73] hover:text-[#1d1d1f] cursor-pointer"
+            className="flex items-center gap-2 text-[15px] text-[#6e6e73] hover:text-[#1d1d1f] cursor-pointer"
           >
             {collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
             {!narrow && t("back.shell.collapse")}
           </button>
-          {!narrow && BUILD_INFO && <span className="text-[11px] text-[#a1a1a6] tabular-nums">{BUILD_INFO}</span>}
+          {!narrow && BUILD_INFO && <span className="text-[13px] text-[#a1a1a6] tabular-nums">{BUILD_INFO}</span>}
         </div>
       )}
     </div>
@@ -194,7 +194,7 @@ export default function BackOfficeLayout() {
         <div className="flex">
           {isDesktop && (
             <aside
-              className={`bo-sidebar sticky top-16 h-[calc(100vh-4rem)] shrink-0 bg-white border-r border-[#e5e5ea] transition-[width] duration-200 ${narrow ? "w-[76px]" : "w-[248px]"}`}
+              className={`bo-sidebar sticky top-16 h-[calc(100vh-4rem)] shrink-0 bg-white border-r border-[#e5e5ea] transition-[width] duration-200 ${narrow ? "w-[76px]" : "w-[268px]"}`}
             >
               {sidebarBody}
             </aside>

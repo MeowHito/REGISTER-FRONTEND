@@ -52,7 +52,7 @@ export default function EventSwitcher({ className = "" }) {
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate font-medium text-[#1d1d1f]">{e.name}</span>
-          <span className="block text-xs text-[#6e6e73] tabular-nums">
+          <span className="block text-sm text-[#6e6e73] tabular-nums">
             {e.eventDate ? dayjs(e.eventDate).format(SYS_DATE_FORMAT) : "-"}
             {" · "}
             {e.isDraft ? t("back.event.home.statusDraft") : t("back.event.home.statusActive")}
@@ -91,7 +91,7 @@ export default function EventSwitcher({ className = "" }) {
         value={status}
         onChange={setStatus}
         size="large"
-        className="w-[150px]"
+        className="w-[180px]"
         options={[
           { value: STATUS.ALL, label: `${t("back.event.home.statusTitle")}: ${t("general.all")}` },
           { value: STATUS.ACTIVE, label: `${t("back.event.home.statusTitle")}: ${t("back.event.home.statusActive")}` },

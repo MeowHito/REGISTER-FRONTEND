@@ -52,7 +52,7 @@ function DateTimeCell({ value }) {
     return (
         <div className="leading-tight">
             <div className="text-[#1d1d1f] tabular-nums">{d.format(SYS_DATE_FORMAT)}</div>
-            <div className="text-xs text-[#6e6e73] tabular-nums mt-0.5">{d.format('HH:mm')}</div>
+            <div className="text-sm text-[#6e6e73] tabular-nums mt-0.5">{d.format('HH:mm')}</div>
         </div>
     );
 }
@@ -337,7 +337,7 @@ const EventList = () => {
                                 disabled={!editable}
                                 onChange={() => handleUpdateStatus(record)}
                             />
-                            <span className={`text-[13px] font-medium ${active ? 'text-[#0071e3]' : 'text-[#6e6e73]'}`}>
+                            <span className={`text-[15px] font-medium ${active ? 'text-[#0071e3]' : 'text-[#6e6e73]'}`}>
                                 {active ? t('back.event.home.statusActive') : t('back.event.home.statusDraft')}
                             </span>
                         </span>

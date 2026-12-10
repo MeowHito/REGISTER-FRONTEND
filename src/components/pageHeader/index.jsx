@@ -13,9 +13,9 @@ export default function PageHeader({ backLabel, onBack, extra, className = "" })
         <button
           type="button"
           onClick={onBack}
-          className="flex items-center gap-1.5 text-sm font-medium text-[#0071e3] hover:text-[#005bbf] cursor-pointer"
+          className="flex items-center gap-1.5 text-base font-medium text-[#0071e3] hover:text-[#005bbf] cursor-pointer"
         >
-          <LeftOutlined className="text-[11px]" />
+          <LeftOutlined className="text-[13px]" />
           {backLabel}
         </button>
       ) : (

@@ -93,7 +93,7 @@ export default function DashboardEventTable() {
       title: t("back.workspace.registrationPeriod"),
       key: "registration",
       render: (_, record) => (
-        <span className="text-[13px] text-[#424245] tabular-nums whitespace-nowrap">
+        <span className="text-[15px] text-[#424245] tabular-nums whitespace-nowrap">
           {formatDateTime(record?.startRegistrationDate)} – {formatDateTime(record?.endRegistrationDate)}
         </span>
       ),
@@ -105,7 +105,7 @@ export default function DashboardEventTable() {
       render: (_, record) => {
         const open = isRegistrationOpen(record);
         return (
-          <span className={`inline-flex items-center gap-1.5 text-[13px] font-medium whitespace-nowrap ${open ? "text-[#1a7f37]" : "text-[#6e6e73]"}`}>
+          <span className={`inline-flex items-center gap-1.5 text-[15px] font-medium whitespace-nowrap ${open ? "text-[#1a7f37]" : "text-[#6e6e73]"}`}>
             <span className={`w-1.5 h-1.5 rounded-full ${open ? "bg-[#34c759]" : "bg-[#a1a1a6]"}`} />
             {open ? t("general.openRegistration") : t("general.closedRegistration")}
           </span>
@@ -118,8 +118,8 @@ export default function DashboardEventTable() {
     <div className="bo-card bo-card-flat flex-1 overflow-hidden">
       <div className="flex flex-col md:flex-row md:items-center gap-3 p-4 md:px-5 border-b border-[#e5e5ea]">
         <div className="min-w-0 md:mr-auto">
-          <div className="text-[15px] font-semibold text-[#1d1d1f]">{t("back.workspace.pickTitle")}</div>
-          <div className="text-[13px] text-[#6e6e73]">{t("back.workspace.pickDesc")}</div>
+          <div className="text-[17px] font-semibold text-[#1d1d1f]">{t("back.workspace.pickTitle")}</div>
+          <div className="text-[15px] text-[#6e6e73]">{t("back.workspace.pickDesc")}</div>
         </div>
         <Input
           allowClear
@@ -127,12 +127,12 @@ export default function DashboardEventTable() {
           placeholder={t("back.event.home.searchPlaceholder")}
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
-          className="md:!max-w-[280px]"
+          className="md:!max-w-[240px]"
         />
         <Select
           value={status}
           onChange={(v) => { setStatus(v); setPage(1); }}
-          className="md:!w-[180px]"
+          className="md:!w-[200px]"
           options={[
             { value: STATUS.ALL, label: `${t("back.event.home.statusTitle")}: ${t("general.all")}` },
             { value: STATUS.OPEN, label: `${t("back.event.home.statusTitle")}: ${t("general.openRegistration")}` },

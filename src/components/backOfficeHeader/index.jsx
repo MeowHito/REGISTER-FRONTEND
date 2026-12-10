@@ -37,7 +37,7 @@ export default function BackOfficeHeader({ onOpenMenu }) {
         <div className="flex flex-col items-center text-center px-2 pt-2 pb-1 min-w-[200px]">
           <Avatar src={avatarUrl || undefined} icon={<UserOutlined />} size={52} className="!bg-[#0071e3] mb-2" />
           <span className="font-semibold text-[#1d1d1f] leading-tight">{name}</span>
-          {me?.email && <span className="text-xs text-[#6e6e73] mt-0.5 break-all">{me.email}</span>}
+          {me?.email && <span className="text-sm text-[#6e6e73] mt-0.5 break-all">{me.email}</span>}
         </div>
       ),
     },
@@ -77,7 +77,7 @@ export default function BackOfficeHeader({ onOpenMenu }) {
               <Link
                 key={item.link}
                 to={item.link}
-                className={`text-sm font-medium whitespace-nowrap transition-colors ${location.pathname.startsWith(item.link) ? "!text-[#0071e3]" : "!text-[#424245] hover:!text-[#1d1d1f]"}`}
+                className={`text-base font-medium whitespace-nowrap transition-colors ${location.pathname.startsWith(item.link) ? "!text-[#0071e3]" : "!text-[#424245] hover:!text-[#1d1d1f]"}`}
               >
                 {item.text}
               </Link>
@@ -99,8 +99,8 @@ export default function BackOfficeHeader({ onOpenMenu }) {
             <button type="button" className="flex items-center gap-2.5 rounded-full pl-1 pr-2 py-1 hover:bg-[rgba(0,0,0,0.04)] transition-colors cursor-pointer">
               <Avatar src={avatarUrl || undefined} icon={<UserOutlined />} size={34} className="!bg-[#0071e3] shrink-0" />
               <span className="hidden md:flex flex-col items-start leading-tight text-left max-w-[180px]">
-                <span className="text-[13px] font-semibold text-[#1d1d1f] truncate max-w-full">{name}</span>
-                <span className="text-[11px] text-[#6e6e73] truncate max-w-full">{roleLabel}</span>
+                <span className="text-[15px] font-semibold text-[#1d1d1f] truncate max-w-full">{name}</span>
+                <span className="text-[13px] text-[#6e6e73] truncate max-w-full">{roleLabel}</span>
               </span>
               <DownOutlined className="hidden md:inline text-[10px] text-[#6e6e73]" />
             </button>

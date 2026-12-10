@@ -109,7 +109,7 @@
 /* ---------- Tables ---------- */
 
 .bo-shell .ant-table-thead > tr > th {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.01em;
   border-bottom: 1px solid #e5e5ea !important;
@@ -163,7 +163,7 @@
 .bo-shell .ant-table-wrapper .ant-pagination-total-text {
   margin-inline-end: auto;
   color: #424245;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .bo-shell .ant-pagination .ant-pagination-item-active a {

@@ -11,13 +11,13 @@ export default function StatCard({ label, value, badge, icon, tone = "gray", loa
   return (
     <div className="bo-card bo-card-pad flex items-center justify-between gap-4">
       <div className="min-w-0">
-        <p className="m-0 text-[13px] font-medium text-[#424245]">{label}</p>
+        <p className="m-0 text-[15px] font-medium text-[#424245]">{label}</p>
         <div className="flex items-center flex-wrap gap-2 mt-2">
           <span className="text-[30px] leading-none font-bold tracking-[-0.02em] text-[#1d1d1f] tabular-nums">
             {loading ? "–" : value}
           </span>
           {badge && !loading && (
-            <span className={`inline-flex items-center h-6 px-2.5 rounded-full text-xs font-semibold ${t.badge}`}>
+            <span className={`inline-flex items-center h-6 px-2.5 rounded-full text-sm font-semibold ${t.badge}`}>
               {badge}
             </span>
           )}

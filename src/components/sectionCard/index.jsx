@@ -56,12 +56,12 @@ export default function SectionCard({
             )}
             <div className="min-w-0">
               {title && (
-                <h2 className="m-0 flex items-center gap-2.5 text-[18px] font-semibold leading-snug text-[#1d1d1f]">
+                <h2 className="m-0 flex items-center gap-2.5 text-[20px] font-semibold leading-snug text-[#1d1d1f]">
                   {accent && <span aria-hidden className="shrink-0 w-2.5 h-2.5 rounded-full" style={{ backgroundColor: accent }} />}
                   {title}
                 </h2>
               )}
-              {description && <p className="m-0 mt-0.5 text-[13px] text-[#6e6e73] leading-relaxed">{description}</p>}
+              {description && <p className="m-0 mt-0.5 text-[15px] text-[#6e6e73] leading-relaxed">{description}</p>}
             </div>
           </div>
           {extra && <div className="shrink-0 flex items-center gap-2">{extra}</div>}
