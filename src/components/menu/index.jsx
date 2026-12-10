@@ -148,11 +148,11 @@ export default function Menu() {
             <img src={logo_black} alt="Logo" className="h-9 md:h-12 w-auto align-middle" />
           </Link>
 
-          {/* Phone: calendar shortcut right next to the logo — the word, in an icon-sized chip */}
+          {/* Phone: calendar shortcut right next to the logo — just the word */}
           {isTablet && (
             <Link
               to="/eventCalendar"
-              className={`-ml-4 h-8 px-2.5 flex items-center justify-center rounded-lg bg-[#f3f4f6] shadow-sm text-[14px] font-semibold leading-none whitespace-nowrap transition-all active:scale-95 ${FOCUS_RING} ${
+              className={`-ml-4 h-8 flex items-center text-[15px] font-semibold leading-none whitespace-nowrap rounded transition-all active:scale-95 ${FOCUS_RING} ${
                 isActive("/eventCalendar") ? "!text-brand" : "!text-[#1d1d1f]"
               }`}
             >

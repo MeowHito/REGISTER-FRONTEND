@@ -76,7 +76,7 @@ const LanguageSelector = ({ className, variant }) => {
     );
   }
 
-  // Public header: just the flag, no round frame around it.
+  // Public header: just the round flag, no frame around it.
   return (
     <Dropdown menu={{ items, onClick: handleClick }} trigger={['click']} placement="bottomRight">
       <button
@@ -87,7 +87,7 @@ const LanguageSelector = ({ className, variant }) => {
         <img
           src={getFlag(currentLang.flagKey)}
           alt=""
-          className='block w-[27px] h-5 object-cover rounded-[3px] shadow-[0_1px_3px_rgba(15,23,42,0.25)]'
+          className='block w-6 h-6 object-cover rounded-full'
         />
       </button>
     </Dropdown>
