@@ -41,6 +41,7 @@ import { getPublicUrl } from "utils/fileUtils";
 import { DEFAULT_PHONE_COUNTRY_CODE } from "constants/phoneCountryCodes";
 import { centerNotice } from "./notice";
 import { saveDraft, loadDraft } from "./draftStore";
+import { track, orderItems, itemsValue } from "utils/analytics";
 
 const QUESTIONNAIRE_PREFIX = "questionnaire";
 const fmt = (n) => (Number(n) || 0).toLocaleString(undefined, { minimumFractionDigits: 2 });
@@ -175,6 +176,8 @@ const StreamlinedRegistration = () => {
     handleQueryStatus(otherEvent, async () => {
       setEventConditions(event?.eventConditions || []);
       dispatch(SET_PROPS({ id: "eventData", payload: event }));
+      // Funnel step 1: the registration page of an event was opened.
+      track("view_item", { items: [{ item_id: event?.link || event?.id, item_name: event?.name, item_category: event?.name }] });
       try {
         const res = await availabilityMutation.mutateAsync(event.id);
         if (res?.success && Array.isArray(res.data)) setAvailability(res.data);
@@ -608,11 +611,15 @@ const StreamlinedRegistration = () => {
       setCheckingOut(false);
     }
     const finalApplicants = finalizeApplicants(withDelivery, event, t);
+    const addOnOrder = buildAddOnOrder(addOns, addOnSelections);
+    // Funnel step 2: the form is filled in and the runner moves on to the review page.
+    const items = orderItems(event?.name, finalApplicants, addOnOrder);
+    track("begin_checkout", { value: itemsValue(items), items });
 
     dispatch(SET_PROPS({ id: "eventData", payload: event }));
     dispatch(SET_ORDER({
       applicants: finalApplicants,
-      addOns: buildAddOnOrder(addOns, addOnSelections),
+      addOns: addOnOrder,
       eventConditions,
       eventId: event.id,
       eventData: event,

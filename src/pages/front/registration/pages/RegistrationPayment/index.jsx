@@ -25,6 +25,7 @@ import {
     couponDiscountFor,
     convertDateToThaiFormat,
 } from './utils';
+import { track } from 'utils/analytics';
 
 const resolvePaymentState = (orderDetail, order) => {
     const status = orderDetail?.status ?? order?.paymentStatus ?? "PENDING";
@@ -223,6 +224,13 @@ const RegistrationPayment = () => {
             }
 
             dispatch(SET_ORDER({ ...order, qrImage: "" }));
+
+            // Funnel step 4: the runner chose how to pay and pressed pay.
+            track("add_payment_info", {
+                transaction_id: order.orderNo,
+                payment_type: fresh.data?.testMode ? "test" : (totalAmountWithFee > 0 ? selectedPayment : "free"),
+                value: Number(totalAmountWithFee.toFixed(2)),
+            });
 
             const updateRes = await updatePaymentMethodBeforeProceed();
             const resData = updateRes?.data;

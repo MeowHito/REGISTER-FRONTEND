@@ -7,6 +7,7 @@ import backOfficeServices from 'services/backoffice.services';
 import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { SET_ORDER } from "store/reducers/contextSlice";
+import { trackOnce, orderItems } from "utils/analytics";
 
 const { Text, Paragraph } = Typography;
 
@@ -229,6 +230,21 @@ const RegistrationPaymentResult = () => {
         // Re-run on a status change too: the first data can be a cached PENDING copy, and a stale
         // PENDING in the persisted order would send the next registration back to this order.
     }, [orderData?.orderNo, orderData?.status, dispatch, needs2c2pVerify]);
+
+    // Funnel step 5: paid (or free). Sent once per order, as the page reloads and polls;
+    // test-mode orders never paid anything, so they stay out of revenue.
+    // Only on a confirmed payment (the order, or the gateway enquiry): the page also shows
+    // success for free orders before any lookup, which is not proof on its own.
+    const confirmedPaid = dbStatus === "SUCCESS" || (inqSettled && inqStatus === "SUCCESS");
+    useEffect(() => {
+        if (!confirmedPaid || !orderData?.orderNo || orderData.testMode) return;
+        trackOnce(`purchase:${orderData.orderNo}`, "purchase", {
+            transaction_id: orderData.orderNo,
+            value: Number(orderData.totalAmountWithFee) || 0,
+            payment_type: orderData.paymentMethod || undefined,
+            items: orderItems(orderData.eventName, orderData.details, orderData.addOns),
+        });
+    }, [confirmedPaid, orderData]);
 
     // Layout follows the Stitch "ลงทะเบียนสำเร็จ (Redesign)" screen (tester deck #15).
     const successContent = (

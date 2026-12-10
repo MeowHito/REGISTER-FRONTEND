@@ -17,6 +17,7 @@ import { SYS_DATE_FORMAT } from 'constants/helper';
 import { useTranslation } from 'react-i18next';
 import { toStartOfDayISO } from 'utils/format';
 import { scrollPageToTop } from 'utils';
+import { track, orderItems } from 'utils/analytics';
 
 function addHoursToNow(hours) {
 	const now = new Date();
@@ -240,6 +241,12 @@ const RegistrationDetail = () => {
 
 			let newParsedData = { ...order, orderId: data.id, orderNo, paymentToken, paymentDueDatetime, paymentStatus, eventData: eventData || order.eventData };
 			dispatch(SET_ORDER(newParsedData))
+			// Funnel step 3: the order exists (unpaid). Custom event: GA has no standard one.
+			track("order_created", {
+				transaction_id: orderNo,
+				value: grandTotal,
+				items: orderItems(eventData?.name || order?.eventData?.name, applicants, addOns),
+			});
 			// The order exists now, so the saved registration-form draft is no longer needed.
 			clearDrafts(order?.eventId);
 			const today = new Date();
