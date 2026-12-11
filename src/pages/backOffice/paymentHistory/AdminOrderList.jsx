@@ -1,6 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Button, Input, Pagination, Select, Empty, Spin } from "antd";
-import { SearchOutlined, RightOutlined, UserOutlined, ReloadOutlined } from "@ant-design/icons";
+import {
+  SearchOutlined, RightOutlined, UserOutlined, ReloadOutlined, CalendarOutlined,
+  CheckCircleFilled, ClockCircleOutlined, ExclamationCircleOutlined,
+} from "@ant-design/icons";
 import dayjs from "dayjs";
 import { useTranslation } from "react-i18next";
 import backOfficeServices from "services/backoffice.services";
@@ -11,11 +14,13 @@ import Pill from "components/pill";
 
 const STATUS_TONE = { SUCCESS: "green", PENDING: "orange", REVIEW: "orange", CANCELLED: "red", FAILED: "red" };
 const STATUS_FILTERS = ["", "SUCCESS", "PENDING", "REVIEW", "CANCELLED", "FAILED"];
+// Table columns on wide screens (headings and rows share it): order + event · runners · buyer · amount · chevron.
+const COLS = "xl:grid-cols-[minmax(210px,0.95fr)_minmax(0,1.3fr)_minmax(0,1fr)_120px_14px]";
 
 /**
- * Admin view of every registration, newest first. Each order is a full-width row that already
- * shows who registered (Thai + English names), the distance, payment status and amounts, so
- * nothing has to be opened or scrolled sideways to read it. "View" opens the full order.
+ * Admin view of every registration, newest first. Each order is one row that already shows who
+ * registered (Thai + English names), the distance, buyer, payment status and amount, so nothing
+ * has to be opened or scrolled sideways to read it. Clicking the row opens the full order.
  */
 export default function AdminOrderList({ onView }) {
   const { t } = useTranslation();
@@ -55,86 +60,132 @@ export default function AdminOrderList({ onView }) {
   const noEsc = { interpolation: { escapeValue: false } };
   const statusText = (s) => t(`back.history.historyList.status.${s}`, { defaultValue: s });
 
+  // One line under the buyer saying where the payment stands, with an icon in the status colour.
   const paymentLine = (o) => {
     const s = o.status?.toUpperCase();
     if (s === "SUCCESS") {
-      return t("back.history.admin.paidAt", {
-        time: fmtTime(o.paymentDateTime),
-        method: o.paymentMethod ? ` · ${String(o.paymentMethod).toUpperCase()}` : "",
-        ...noEsc,
-      });
+      return {
+        icon: <CheckCircleFilled />,
+        tone: "text-[#15803d]",
+        text: t("back.history.admin.paidAt", {
+          time: fmtTime(o.paymentDateTime),
+          method: o.paymentMethod ? ` · ${String(o.paymentMethod).toUpperCase()}` : "",
+          ...noEsc,
+        }),
+      };
     }
-    if (s === "PENDING" && o.paymentDueDatetime) return t("back.history.admin.payBy", { time: fmtTime(o.paymentDueDatetime), ...noEsc });
-    if (s === "REVIEW" && o.reviewReason) return o.reviewReason;
+    if (s === "PENDING" && o.paymentDueDatetime) {
+      return { icon: <ClockCircleOutlined />, tone: "text-[#c2410c]", text: t("back.history.admin.payBy", { time: fmtTime(o.paymentDueDatetime), ...noEsc }) };
+    }
+    if (s === "REVIEW" && o.reviewReason) {
+      return { icon: <ExclamationCircleOutlined />, tone: "text-[#c2410c]", text: o.reviewReason };
+    }
     return null;
   };
 
+  const open = (e, id) => {
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    onView(id);
+  };
+
+  /*
+   * Wide screens: one table row per order under the column headings, every column sized to its
+   * content so nothing stretches into empty space. Narrower screens: the same cells stack into a
+   * card with the amount pinned to the top right.
+   */
   const renderOrder = (o) => {
     const s = o.status?.toUpperCase();
     const applicants = o.applicants || [];
     const pay = paymentLine(o);
     return (
-      <article key={o.id} className="px-4 md:px-5 py-4 border-b border-[#f0f0f2] last:border-b-0 hover:bg-[#fafafc] transition-colors">
-        <div className="grid gap-3 md:gap-5 md:grid-cols-[230px_minmax(0,1fr)_170px]">
-          {/* Order */}
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-semibold text-[15px] text-[#1d1d1f] tabular-nums">{o.orderNo}</span>
-              <Pill size="sm" tone={STATUS_TONE[s] || "blue"} dot>{statusText(s)}</Pill>
-            </div>
-            <p className="mt-1 text-[14px] font-medium text-[#0071e3] break-words leading-snug">{o.eventName || "-"}</p>
-            <p className="mt-1 text-[13px] text-[#6e6e73]">
-              {t("back.history.admin.eventDay")} {o.eventDate ? dayjs(o.eventDate).format(SYS_DATE_FORMAT) : "-"}
-            </p>
-            <p className="text-[13px] text-[#6e6e73]">{t("back.history.admin.orderedAt", { time: fmtTime(o.createdTime), ...noEsc })}</p>
-            {pay ? <p className={`text-[13px] ${s === "SUCCESS" ? "text-[#15803d]" : "text-[#c2410c]"}`}>{pay}</p> : null}
+      <article
+        key={o.id}
+        role="button"
+        tabIndex={0}
+        onClick={(e) => open(e, o.id)}
+        onKeyDown={(e) => open(e, o.id)}
+        className={`group grid grid-cols-[minmax(0,1fr)_auto] ${COLS} xl:grid-rows-[auto_1fr] gap-x-6 gap-y-3 px-4 md:px-5 py-4 border-b border-[#f0f0f2] last:border-b-0 cursor-pointer transition-colors hover:bg-[#f5f8fd] focus-visible:outline-none focus-visible:bg-[#f5f8fd]`}
+      >
+        {/* Order */}
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="font-semibold text-[15px] text-[#1d1d1f] tabular-nums leading-tight">{o.orderNo}</span>
+            <Pill size="sm" tone={STATUS_TONE[s] || "blue"} dot>{statusText(s)}</Pill>
           </div>
-
-          {/* Applicants — always open */}
-          <div className="min-w-0">
-            <p className="text-[13px] text-[#6e6e73] mb-1.5">
-              {t("back.history.admin.applicants", { count: applicants.length })}
-            </p>
-            <ul className="flex flex-col gap-1.5">
-              {applicants.map((a, i) => (
-                <li key={i} className="flex gap-2.5 rounded-xl bg-[#f5f5f7] px-3 py-2.5">
-                  <UserOutlined className="self-start mt-[3px] shrink-0 text-[#86868b]" />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5">
-                      <p className="min-w-0 leading-snug">
-                        <span className="font-semibold text-[14px] text-[#1d1d1f] break-words">{a.name || "-"}</span>
-                        {a.nameEn ? <span className="block text-[13px] text-[#6e6e73] break-words">{a.nameEn}</span> : null}
-                      </p>
-                      <span className="flex flex-wrap items-center gap-1.5 min-w-0">
-                        {a.eventTypeName ? <Pill size="sm" tone="blue" title={a.eventTypeName}>{a.eventTypeName}</Pill> : null}
-                        {a.bibNo ? <Pill size="sm" tone="slate">BIB {a.bibNo}</Pill> : null}
-                        {a.isSelf === false ? <Pill size="sm" tone="orange">{t("back.history.historyDetail.friend")}</Pill> : null}
-                      </span>
-                    </div>
-                    {a.phone ? <p className="mt-1 text-[13px] text-[#6e6e73] tabular-nums">{a.phone}</p> : null}
-                  </div>
-                </li>
-              ))}
-              {applicants.length === 0 && <li className="text-[13px] text-[#86868b]">-</li>}
-            </ul>
-            {(o.buyerName || o.buyerEmail) && (
-              <p className="mt-2 text-[13px] text-[#6e6e73] break-words">
-                {t("back.history.admin.buyer")}: {[o.buyerName, o.buyerEmail].filter(Boolean).join(" · ")}
-              </p>
-            )}
-          </div>
-
-          {/* Amount + action */}
-          <div className="flex md:flex-col items-center md:items-end justify-between gap-2">
-            <div className="md:text-right">
-              <p className="text-[13px] text-[#6e6e73]">{t("back.history.historyList.columns.amount")}</p>
-              <p className="text-[18px] font-bold text-[#1d1d1f] tabular-nums">{money(o.amount)}</p>
-            </div>
-            <Button onClick={() => onView(o.id)}>
-              {t("back.history.historyList.action.view")} <RightOutlined className="text-[11px]" />
-            </Button>
-          </div>
+          <p className="mt-1 text-[12.5px] text-[#86868b] tabular-nums">{t("back.history.admin.orderedAt", { time: fmtTime(o.createdTime), ...noEsc })}</p>
         </div>
+
+        {/* Amount: top right of the card, last column of the table */}
+        <div className="text-right xl:col-start-4 xl:row-start-1">
+          <p className="xl:hidden text-[12px] text-[#86868b]">{t("back.history.historyList.columns.amount")}</p>
+          <p className="text-[17px] font-bold text-[#1d1d1f] tabular-nums whitespace-nowrap leading-tight">{money(o.amount)}</p>
+        </div>
+
+        {/* Event: its own block on a card, under the order number in the table */}
+        <div className="col-span-2 xl:col-span-1 xl:col-start-1 xl:row-start-2 xl:-mt-1.5 min-w-0">
+          <p className="text-[14px] font-medium text-[#1d1d1f] leading-snug break-words">{o.eventName || "-"}</p>
+          <p className="mt-1 flex items-center gap-1.5 text-[13px] text-[#6e6e73]">
+            <CalendarOutlined className="text-[12px] text-[#86868b]" />
+            {t("back.history.admin.eventDay")} {o.eventDate ? dayjs(o.eventDate).format(SYS_DATE_FORMAT) : "-"}
+          </p>
+        </div>
+
+        {/* Runners */}
+        <div className="col-span-2 xl:col-span-1 xl:col-start-2 xl:row-start-1 xl:row-span-2 min-w-0">
+          {applicants.length > 1 && (
+            <p className="mb-1.5 text-[12px] text-[#86868b]">{t("back.history.admin.applicants", { count: applicants.length })}</p>
+          )}
+          <ul className="flex flex-col gap-2.5">
+            {applicants.map((a, i) => (
+              <li key={i} className="flex items-start gap-2.5 min-w-0">
+                <span className="mt-0.5 grid place-items-center w-7 h-7 shrink-0 rounded-full bg-[#eef4ff] text-[#0071e3] text-[12px]">
+                  <UserOutlined />
+                </span>
+                <div className="min-w-0">
+                  <p className="flex flex-wrap items-center gap-x-2 gap-y-1 leading-snug">
+                    <span className="font-semibold text-[14px] text-[#1d1d1f] break-words">{a.name || "-"}</span>
+                    {a.eventTypeName ? <Pill size="sm" tone="blue" title={a.eventTypeName}>{a.eventTypeName}</Pill> : null}
+                    {a.bibNo ? <Pill size="sm" tone="slate">BIB {a.bibNo}</Pill> : null}
+                    {a.isSelf === false ? <Pill size="sm" tone="orange">{t("back.history.historyDetail.friend")}</Pill> : null}
+                  </p>
+                  {(a.nameEn || a.phone) && (
+                    <p className="mt-0.5 text-[13px] text-[#6e6e73] break-words">
+                      {a.nameEn}
+                      {a.nameEn && a.phone ? <span className="mx-1.5 text-[#c7c7cc]">·</span> : null}
+                      {a.phone ? <span className="tabular-nums whitespace-nowrap">{a.phone}</span> : null}
+                    </p>
+                  )}
+                </div>
+              </li>
+            ))}
+            {applicants.length === 0 && <li className="text-[13px] text-[#86868b]">{t("back.history.admin.noRunner")}</li>}
+          </ul>
+        </div>
+
+        {/* Buyer + payment */}
+        <div className="col-span-2 xl:col-span-1 xl:col-start-3 xl:row-start-1 xl:row-span-2 min-w-0 border-t border-dashed border-[#e5e5ea] pt-3 xl:border-0 xl:pt-0">
+          {(o.buyerName || o.buyerEmail) && (
+            <>
+              <p className="xl:hidden text-[12px] text-[#86868b]">{t("back.history.admin.buyer")}</p>
+              {o.buyerName ? <p className="text-[14px] text-[#1d1d1f] leading-snug break-words">{o.buyerName}</p> : null}
+              {o.buyerEmail ? <p className="text-[13px] text-[#6e6e73] [overflow-wrap:anywhere]">{o.buyerEmail}</p> : null}
+            </>
+          )}
+          {pay ? (
+            <p className={`mt-1.5 flex items-start gap-1.5 text-[13px] leading-snug ${pay.tone}`}>
+              <span className="mt-[2px] shrink-0 text-[12px]">{pay.icon}</span>
+              <span className="min-w-0 break-words">{pay.text}</span>
+            </p>
+          ) : null}
+          <p className="xl:hidden mt-3 flex items-center justify-end gap-1 text-[13px] font-medium text-[#0071e3]">
+            {t("back.history.historyList.action.view")} <RightOutlined className="text-[10px]" />
+          </p>
+        </div>
+
+        <span className="hidden xl:flex xl:col-start-5 xl:row-start-1 xl:row-span-2 self-center text-[12px] text-[#c7c7cc] transition-colors group-hover:text-[#0071e3]">
+          <RightOutlined />
+        </span>
       </article>
     );
   };
@@ -190,6 +241,17 @@ export default function AdminOrderList({ onView }) {
             })}
           </div>
         </div>
+
+        {/* Column headings, wide screens only */}
+        {orders.length > 0 && (
+          <div className={`hidden xl:grid ${COLS} gap-x-6 px-5 py-2.5 bg-[#fafafc] border-b border-[#e5e5ea] text-[12px] font-medium text-[#86868b]`}>
+            <span>{t("back.history.admin.colOrder")} / {t("back.history.admin.colEvent")}</span>
+            <span>{t("back.history.admin.colRunners")}</span>
+            <span>{t("back.history.admin.colBuyer")}</span>
+            <span className="text-right">{t("back.history.historyList.columns.amount")}</span>
+            <span />
+          </div>
+        )}
 
         {/* Orders */}
         <Spin spinning={isFetching}>

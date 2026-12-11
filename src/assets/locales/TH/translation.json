@@ -1532,7 +1532,12 @@
         "payBy": "ต้องชำระภายใน {{time}}",
         "applicants": "ผู้สมัคร {{count}} คน",
         "buyer": "ผู้สั่งซื้อ",
-        "showing": "แสดง {{from}}-{{to}} จาก {{total}} รายการ"
+        "showing": "แสดง {{from}}-{{to}} จาก {{total}} รายการ",
+        "colOrder": "คำสั่งซื้อ",
+        "colEvent": "งาน",
+        "colRunners": "ผู้สมัคร",
+        "colBuyer": "ผู้สั่งซื้อ / การชำระเงิน",
+        "noRunner": "ไม่มีข้อมูลผู้สมัคร"
       }
     },
     "correctionEmail": {

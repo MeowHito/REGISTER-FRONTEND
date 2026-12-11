@@ -1531,7 +1531,12 @@
         "payBy": "Pay by {{time}}",
         "applicants": "{{count}} runner(s)",
         "buyer": "Ordered by",
-        "showing": "Showing {{from}}-{{to}} of {{total}}"
+        "showing": "Showing {{from}}-{{to}} of {{total}}",
+        "colOrder": "Order",
+        "colEvent": "Event",
+        "colRunners": "Runners",
+        "colBuyer": "Buyer / payment",
+        "noRunner": "No runner details"
       }
     },
     "correctionEmail": {
