@@ -14,6 +14,7 @@ import {
 import PhoneInput from 'components/phoneInput';
 import { Rate, Image as AntImage } from 'antd';
 import CommonForm from "components/commonForm";
+import { isPhotoOption } from "utils/answerPhoto";
 import AddOnList from "components/addOnList";
 import { AlertSuccess, AlertError, AlertConfirm, AlertClosed } from 'components/alert';
 import backOfficeServices from "services/backoffice.services";
@@ -170,7 +171,7 @@ const Participant = ({ isEditable, data, open, onCancel, refetch, mode, national
                         freeText: value.freeTextValue || '',
                     };
                 } else if (value?.id) {
-                    const hasFreeText = (field.options || []).some(o => o.inputType === 'FREE_TEXT' || o.inputType === 'FIXED_IMAGE');
+                    const hasFreeText = (field.options || []).some(o => o.inputType === 'FREE_TEXT' || isPhotoOption(o));
                     if (hasFreeText) {
                         formSelectionAnswers[question.id] = { selected: value.id };
                     } else {
@@ -859,7 +860,7 @@ const Participant = ({ isEditable, data, open, onCancel, refetch, mode, national
                                             : [];
                                         const fixedOptions = (field.options || []).filter(o => o.inputType !== 'FREE_TEXT');
                                         const freeTextOption = (field.options || []).find(o => o.inputType === 'FREE_TEXT');
-                                        const hasPhotoOption = (field.options || []).some(o => o.inputType === 'FIXED_IMAGE');
+                                        const hasPhotoOption = (field.options || []).some(isPhotoOption);
                                         const photos = (
                                             <AttachedPhotos photos={savedPhotos[field.id]} options={field.options}
                                                 label={t("back.event.form.attachedPhoto")} lang={currentLang} />

@@ -38,6 +38,7 @@ import { resolveFieldConfig } from "./fieldConfig";
 import { buildNationalityOptions } from "./nationality";
 import { onUploadFile } from "hooks/onUploadFile";
 import { getPublicUrl } from "utils/fileUtils";
+import { isPhotoOption } from "utils/answerPhoto";
 import { DEFAULT_PHONE_COUNTRY_CODE } from "constants/phoneCountryCodes";
 import { centerNotice } from "./notice";
 import { saveDraft, loadDraft } from "./draftStore";
@@ -507,7 +508,7 @@ const StreamlinedRegistration = () => {
     for (const a of applicants) {
       const answers = { ...(a.selectionAnswers || {}) };
       for (const q of questionsFor(event, a.eventTypeId)) {
-        const photoIds = new Set((q.options || []).filter((o) => o.inputType === "FIXED_IMAGE").map((o) => o.id));
+        const photoIds = new Set((q.options || []).filter(isPhotoOption).map((o) => o.id));
         if (photoIds.size && answers[q.id] && typeof answers[q.id] === "object" && answers[q.id].attachments) {
           const raw = answers[q.id];
           const picked = new Set([].concat(raw.selected ?? []));

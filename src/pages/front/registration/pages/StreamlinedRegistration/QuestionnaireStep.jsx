@@ -9,6 +9,7 @@ import { getPublicUrl } from "utils/fileUtils";
 import { inputCls, selectCls, fieldItemCls } from "./theme";
 import useBilingual from "./useBilingual";
 import { questionsFor } from "./questionnaire";
+import { isPhotoOption, PHOTO_REQUIRED } from "utils/answerPhoto";
 
 /** Questions grouped under their sponsor section (sections first, plain questions last). */
 const groupBySection = (event, questions) => {
@@ -46,15 +47,18 @@ const SectionLogo = ({ section }) => {
  * Photo for a "fixed text + attach photo" answer (e.g. "I came last year" → last year's photo).
  * Kept as an antd fileList until checkout uploads it (see StreamlinedRegistration.uploadImageAnswers).
  */
-const AttachmentUpload = ({ name, bi, t, className = "" }) => (
+const AttachmentUpload = ({ name, required, bi, t, className = "" }) => (
   <div className={`rounded-lg border border-dashed border-[#bfc7d2] bg-[#f7f9fb] px-3 pt-2 ${className}`}>
     <div className="text-[13px] font-bold text-[#3f4850] mb-1">
-      <PaperClipOutlined className="mr-1" />{bi("back.event.form.attachPhoto")}<span className="text-[#ba1a1a] ml-0.5">*</span>
+      <PaperClipOutlined className="mr-1" />{bi("back.event.form.attachPhoto")}
+      {required
+        ? <span className="text-[#ba1a1a] ml-0.5">*</span>
+        : <span className="font-normal text-[#6f7882] ml-1">{bi("back.event.form.attachPhotoOptional")}</span>}
     </div>
     <CommonForm.Item name={name} className={fieldItemCls}
       valuePropName="fileList" getValueFromEvent={(e) => (Array.isArray(e) ? e : e?.fileList)}
-      rules={[{ validator: (_r, v) => ((Array.isArray(v) && v.length) || (typeof v === "string" && v)
-        ? Promise.resolve() : Promise.reject(new Error(bi("back.event.form.attachPhotoRequired")))) }]}>
+      rules={required ? [{ validator: (_r, v) => ((Array.isArray(v) && v.length) || (typeof v === "string" && v)
+        ? Promise.resolve() : Promise.reject(new Error(bi("back.event.form.attachPhotoRequired")))) }] : []}>
       <OnePhotoUpload label={t("general.uploadImg")} />
     </CommonForm.Item>
   </div>
@@ -76,7 +80,8 @@ const Question = ({ field, index, lang, bi, t }) => {
   const options = [...(field.options || [])].sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
   const fixed = options.filter((o) => o.inputType !== "FREE_TEXT");
   const freeText = options.find((o) => o.inputType === "FREE_TEXT");
-  const photoIds = new Set(options.filter((o) => o.inputType === "FIXED_IMAGE").map((o) => o.id));
+  const photoIds = new Set(options.filter(isPhotoOption).map((o) => o.id));
+  const photoRequired = (id) => options.some((o) => o.id === id && o.inputType === PHOTO_REQUIRED);
   // Free-text and photo answers need the { selected, ... } shape to hang their extra value on.
   const objectShape = !!freeText || photoIds.size > 0;
 
@@ -146,7 +151,7 @@ const Question = ({ field, index, lang, bi, t }) => {
                     {({ getFieldValue }) => {
                       const sel = getFieldValue([...base, "selected"]) || [];
                       if (!sel.includes(o.id)) return null;
-                      return <AttachmentUpload name={[...base, "attachments", o.id]} bi={bi} t={t} className="ml-6 mt-1" />;
+                      return <AttachmentUpload name={[...base, "attachments", o.id]} required={photoRequired(o.id)} bi={bi} t={t} className="ml-6 mt-1" />;
                     }}
                   </CommonForm.Item>
                 )}
@@ -189,7 +194,7 @@ const Question = ({ field, index, lang, bi, t }) => {
           {({ getFieldValue }) => {
             const sel = getFieldValue([...base, "selected"]);
             if (!photoIds.has(sel)) return null;
-            return <AttachmentUpload key={sel} name={[...base, "attachments", sel]} bi={bi} t={t} className="mt-2" />;
+            return <AttachmentUpload key={sel} name={[...base, "attachments", sel]} required={photoRequired(sel)} bi={bi} t={t} className="mt-2" />;
           }}
         </CommonForm.Item>
       )}

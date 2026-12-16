@@ -1,4 +1,5 @@
 import dayjs from "dayjs";
+import { isPhotoOption } from "utils/answerPhoto";
 
 /**
  * Race age under the event's `ageCalcMethod`, the same rule the backend stores on the order
@@ -107,7 +108,7 @@ export const finalizeApplicants = (rawApplicants, event, t) => {
           const attachments = answerRaw.attachments || {};
           // Photo answers were uploaded at checkout, so a picked one carries its URL as a string.
           const withPhoto = (opt) =>
-            opt?.inputType === "FIXED_IMAGE" && typeof attachments[opt.id] === "string" && attachments[opt.id]
+            isPhotoOption(opt) && typeof attachments[opt.id] === "string" && attachments[opt.id]
               ? { ...opt, attachmentUrl: attachments[opt.id] }
               : opt;
 

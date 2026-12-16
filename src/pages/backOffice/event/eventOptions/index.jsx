@@ -5,6 +5,7 @@ import FloatingLabel from "components/floatingLabel";
 import { useTranslation } from "react-i18next";
 import { useMemo } from "react";
 import { useWatch } from "antd/es/form/Form";
+import { isPhotoOption, PHOTO_OPTIONAL, PHOTO_REQUIRED } from "utils/answerPhoto";
 
 const EventOptions = ({ form, fieldName = [] }) => {
   const { t } = useTranslation();
@@ -30,7 +31,7 @@ const EventOptions = ({ form, fieldName = [] }) => {
           {optFields.map(({ key, name }) => {
             const currentOption = options?.[name];
             const isFreeText = currentOption?.inputType === "FREE_TEXT";
-            const needsPhoto = currentOption?.inputType === "FIXED_IMAGE";
+            const needsPhoto = isPhotoOption(currentOption);
 
             return (
               <Card
@@ -55,7 +56,8 @@ const EventOptions = ({ form, fieldName = [] }) => {
                         options={[
                           { label: t("back.event.form.fixedValue"), value: "FIXED" },
                           { label: t("back.event.form.freeText"), value: "FREE_TEXT" },
-                          { label: t("back.event.form.fixedValueImage"), value: "FIXED_IMAGE" },
+                          { label: t("back.event.form.fixedValueImage"), value: PHOTO_REQUIRED },
+                          { label: t("back.event.form.fixedValueImageOptional"), value: PHOTO_OPTIONAL },
                         ]}
                         allowClear={false}
                       />
@@ -81,7 +83,9 @@ const EventOptions = ({ form, fieldName = [] }) => {
                 )}
                 {needsPhoto && (
                   <p className="m-0 -mt-1 mb-1 text-xs text-[#6e6e73]">
-                    <PaperClipOutlined className="mr-1" />{t("back.event.form.attachPhotoHint")}
+                    <PaperClipOutlined className="mr-1" />
+                    {t(currentOption?.inputType === PHOTO_OPTIONAL
+                      ? "back.event.form.attachPhotoHintOptional" : "back.event.form.attachPhotoHint")}
                   </p>
                 )}
                 {isFreeText && (
