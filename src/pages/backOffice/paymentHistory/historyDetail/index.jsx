@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import {
   Typography, Tag, Button, Alert, message, Spin, Result, Tabs,
   Card, Collapse, Avatar, Divider,
-  Space, Modal, Form, Input,
+  Space, Modal, Form, Input, Image,
 } from "antd";
 import { QuestionCircleOutlined, PaperClipOutlined, LeftOutlined, UserOutlined } from "@ant-design/icons";
 import AddOnList from "components/addOnList";
@@ -33,6 +33,11 @@ const Field = ({ label, children, span = 1 }) => (
 );
 
 /** Section header inside the applicant detail */
+/** Photo a runner attached to a "fixed text + attach photo" answer. */
+const AnswerPhoto = ({ url }) => (
+  <Image src={url} width={56} height={56} className="rounded-md object-cover" />
+);
+
 const SectionLabel = ({ children }) => (
   <div className="text-sm font-semibold text-gray-700 border-b border-gray-200 pb-1 mb-3 mt-1">
     {children}
@@ -177,6 +182,7 @@ const ApplicantDetail = ({ applicant: a }) => {
                           {v.freeTextValue && (
                             <Text className="text-gray-500! text-sm!">{v.freeTextValue}</Text>
                           )}
+                          {v.attachmentUrl && <AnswerPhoto url={v.attachmentUrl} />}
                         </span>
                       );
                     })}
@@ -190,6 +196,7 @@ const ApplicantDetail = ({ applicant: a }) => {
                     {entry.value.freeTextValue && (
                       <Text className="text-gray-500! text-sm!">{entry.value.freeTextValue}</Text>
                     )}
+                    {entry.value.attachmentUrl && <AnswerPhoto url={entry.value.attachmentUrl} />}
                   </span>
                 );
               } else {

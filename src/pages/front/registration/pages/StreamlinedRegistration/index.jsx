@@ -494,21 +494,39 @@ const StreamlinedRegistration = () => {
     }
   };
 
-  // Picture answers are uploaded here, once, and stored as their public URL.
+  // Picture answers (IMAGE questions and "fixed text + attach photo" choices) are uploaded here,
+  // once, and stored as their public URL.
+  const uploadPicture = async (fileList) => {
+    const key = await onUploadFile({ prefix: QUESTIONNAIRE_PREFIX, isPublic: true, fileList });
+    if (!key) throw new Error(t("validation.uploadFailed"));
+    const url = await getPublicUrl({ key, prefix: QUESTIONNAIRE_PREFIX, isPublic: true });
+    return url || key;
+  };
   const uploadImageAnswers = async (applicants) => {
     const out = [];
     for (const a of applicants) {
       const answers = { ...(a.selectionAnswers || {}) };
       for (const q of questionsFor(event, a.eventTypeId)) {
+        const photoIds = new Set((q.options || []).filter((o) => o.inputType === "FIXED_IMAGE").map((o) => o.id));
+        if (photoIds.size && answers[q.id] && typeof answers[q.id] === "object" && answers[q.id].attachments) {
+          const raw = answers[q.id];
+          const picked = new Set([].concat(raw.selected ?? []));
+          const attachments = {};
+          for (const [optId, v] of Object.entries(raw.attachments)) {
+            // photos of answers the runner un-picked are dropped
+            if (!photoIds.has(optId) || !picked.has(optId)) continue;
+            if (typeof v === "string" && v) attachments[optId] = v; // already uploaded
+            else if (Array.isArray(v) && v.length) attachments[optId] = await uploadPicture(v);
+          }
+          answers[q.id] = { ...raw, attachments };
+          continue;
+        }
         if (q.type !== "IMAGE") continue;
         const raw = answers[q.id];
         if (raw && typeof raw === "object" && !Array.isArray(raw) && raw.value) continue; // already uploaded
         const fileList = Array.isArray(raw) ? raw : [];
         if (!fileList.length) { delete answers[q.id]; continue; }
-        const key = await onUploadFile({ prefix: QUESTIONNAIRE_PREFIX, isPublic: true, fileList });
-        if (!key) throw new Error(t("validation.uploadFailed"));
-        const url = await getPublicUrl({ key, prefix: QUESTIONNAIRE_PREFIX, isPublic: true });
-        answers[q.id] = { value: url || key };
+        answers[q.id] = { value: await uploadPicture(fileList) };
       }
       out.push({ ...a, selectionAnswers: answers });
     }

@@ -65,6 +65,40 @@ const QuestionCard = ({ index, label, required, children }) => (
     </div>
 );
 
+/** Photos runners attached to "fixed text + attach photo" answers: { [questionId]: { [optionId]: url } }. */
+const attachmentsOf = (answers) => {
+    const out = {};
+    (answers || []).forEach(({ question, value }) => {
+        if (!question?.id) return;
+        [].concat(value ?? []).forEach((v) => {
+            if (v?.id && v.attachmentUrl) (out[question.id] = out[question.id] || {})[v.id] = v.attachmentUrl;
+        });
+    });
+    return out;
+};
+
+const AttachedPhotos = ({ photos, options, label, lang }) => {
+    const entries = Object.entries(photos || {});
+    if (!entries.length) return null;
+    return (
+        <div className="mt-3">
+            <div className="text-xs text-gray-500 mb-1">{label}</div>
+            <div className="flex flex-wrap gap-3">
+                {entries.map(([optId, url]) => {
+                    const opt = (options || []).find((o) => o.id === optId);
+                    const optLabel = opt ? (lang === 'en' ? opt.valueEn || opt.value : opt.value) : '';
+                    return (
+                        <div key={optId} className="flex flex-col items-start gap-1">
+                            <AntImage src={url} width={96} height={96} className="rounded-lg object-cover" />
+                            {optLabel && <span className="text-xs text-gray-600">{optLabel}</span>}
+                        </div>
+                    );
+                })}
+            </div>
+        </div>
+    );
+};
+
 const Participant = ({ isEditable, data, open, onCancel, refetch, mode, nationalityOption, isLoadingNationality, genderOption, eventId, eventTypeOption = [] }) => {
     const { t, i18n } = useTranslation();
     const [form] = CommonForm.useForm();
@@ -103,6 +137,7 @@ const Participant = ({ isEditable, data, open, onCancel, refetch, mode, national
     const edits = [...(participantData?.manualEdits || [])].reverse();
     const fieldLabel = (key) => t(`back.event.participant.form.${EDIT_FIELD_LABEL[key] || key}`);
     const fmtEditTime = (v) => (v ? dayjs(v).format(`${SYS_DATE_FORMAT} HH:mm`) : '-');
+    const savedPhotos = useMemo(() => attachmentsOf(participantData?.selectionAnswers), [participantData]);
 
     useEffect(() => {
         if (participantData && open) {
@@ -135,7 +170,7 @@ const Participant = ({ isEditable, data, open, onCancel, refetch, mode, national
                         freeText: value.freeTextValue || '',
                     };
                 } else if (value?.id) {
-                    const hasFreeText = (field.options || []).some(o => o.inputType === 'FREE_TEXT');
+                    const hasFreeText = (field.options || []).some(o => o.inputType === 'FREE_TEXT' || o.inputType === 'FIXED_IMAGE');
                     if (hasFreeText) {
                         formSelectionAnswers[question.id] = { selected: value.id };
                     } else {
@@ -231,7 +266,10 @@ const Participant = ({ isEditable, data, open, onCancel, refetch, mode, national
                             }
                             const formatOption = (optId) => {
                                 const opt = field.options?.find(o => o.id === optId);
-                                return opt ? { id: opt.id, value: opt.value, valueEn: opt.valueEn, inputType: opt.inputType } : null;
+                                if (!opt) return null;
+                                // Staff can't change a runner's photo here: keep it while the answer stays picked.
+                                const attachmentUrl = savedPhotos[field.id]?.[opt.id];
+                                return { id: opt.id, value: opt.value, valueEn: opt.valueEn, inputType: opt.inputType, ...(attachmentUrl ? { attachmentUrl } : {}) };
                             };
 
                             if (typeof answerRaw === 'object' && answerRaw?.selected !== undefined) {
@@ -821,6 +859,11 @@ const Participant = ({ isEditable, data, open, onCancel, refetch, mode, national
                                             : [];
                                         const fixedOptions = (field.options || []).filter(o => o.inputType !== 'FREE_TEXT');
                                         const freeTextOption = (field.options || []).find(o => o.inputType === 'FREE_TEXT');
+                                        const hasPhotoOption = (field.options || []).some(o => o.inputType === 'FIXED_IMAGE');
+                                        const photos = (
+                                            <AttachedPhotos photos={savedPhotos[field.id]} options={field.options}
+                                                label={t("back.event.form.attachedPhoto")} lang={currentLang} />
+                                        );
                                         const selectOptions = fixedOptions.map(o => ({
                                             value: o.id,
                                             label: currentLang === 'en' ? o.valueEn || o.value : o.value,
@@ -924,12 +967,13 @@ const Participant = ({ isEditable, data, open, onCancel, refetch, mode, national
                                                             })}
                                                         </Checkbox.Group>
                                                     </CommonForm.Item>
+                                                    {photos}
                                                 </QuestionCard>
                                             );
                                         }
 
-                                        /* ── SINGLE with FREE_TEXT option ── */
-                                        if (freeTextOption) {
+                                        /* ── SINGLE with FREE_TEXT / photo option ── */
+                                        if (freeTextOption || hasPhotoOption) {
                                             return (
                                                 <QuestionCard key={field.id} index={index} label={questionLabel} required={field.required}>
                                                     <CommonForm.Item
@@ -943,10 +987,10 @@ const Participant = ({ isEditable, data, open, onCancel, refetch, mode, national
                                                             disabled={isViewMode}
                                                             options={[
                                                                 ...selectOptions,
-                                                                {
+                                                                ...(freeTextOption ? [{
                                                                     value: freeTextOption.id,
                                                                     label: currentLang === 'en' ? freeTextOption.valueEn || freeTextOption.value || t("back.event.form.other") : freeTextOption.value || t("back.event.form.other"),
-                                                                }
+                                                                }] : []),
                                                             ]}
                                                             allowClear
                                                             showSearch
@@ -962,7 +1006,7 @@ const Participant = ({ isEditable, data, open, onCancel, refetch, mode, national
                                                     >
                                                         {({ getFieldValue }) => {
                                                             const sel = getFieldValue(['selectionAnswers', field.id, 'selected']);
-                                                            if (sel !== freeTextOption.id) return null;
+                                                            if (!freeTextOption || sel !== freeTextOption.id) return null;
                                                             return (
                                                                 <div className="mt-3">
                                                                     <CommonForm.Item
@@ -981,6 +1025,7 @@ const Participant = ({ isEditable, data, open, onCancel, refetch, mode, national
                                                             );
                                                         }}
                                                     </CommonForm.Item>
+                                                    {photos}
                                                 </QuestionCard>
                                             );
                                         }

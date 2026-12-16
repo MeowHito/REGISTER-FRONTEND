@@ -104,6 +104,12 @@ export const finalizeApplicants = (rawApplicants, event, t) => {
         if (typeof answerRaw === "object" && answerRaw?.selected !== undefined) {
           const selectedRaw = answerRaw.selected;
           const freeTextValues = answerRaw.freeTextValues || {};
+          const attachments = answerRaw.attachments || {};
+          // Photo answers were uploaded at checkout, so a picked one carries its URL as a string.
+          const withPhoto = (opt) =>
+            opt?.inputType === "FIXED_IMAGE" && typeof attachments[opt.id] === "string" && attachments[opt.id]
+              ? { ...opt, attachmentUrl: attachments[opt.id] }
+              : opt;
 
           if (Array.isArray(selectedRaw)) {
             const value = selectedRaw
@@ -113,7 +119,7 @@ export const finalizeApplicants = (rawApplicants, event, t) => {
                 if (opt.inputType === "FREE_TEXT" && freeTextValues[optId]) {
                   return { ...opt, freeTextValue: freeTextValues[optId] };
                 }
-                return opt;
+                return withPhoto(opt);
               })
               .filter(Boolean);
             return { question, value };
@@ -126,7 +132,7 @@ export const finalizeApplicants = (rawApplicants, event, t) => {
               value: { ...selectedOpt, freeTextValue: answerRaw.freeText },
             };
           }
-          return { question, value: selectedOpt };
+          return { question, value: withPhoto(selectedOpt) };
         }
 
         let value;

@@ -1,7 +1,7 @@
 import Pill from "components/pill";
 import React from "react";
 import { Checkbox, Input, Rate, Select, Upload } from "antd";
-import { UploadOutlined } from "@ant-design/icons";
+import { PaperClipOutlined, UploadOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import CommonForm from "components/commonForm";
 import { dummyRequest } from "hooks/dummyRequest";
@@ -42,6 +42,32 @@ const SectionLogo = ({ section }) => {
   return <img src={url} alt={section.title} className="h-12 max-w-[160px] object-contain" />;
 };
 
+/**
+ * Photo for a "fixed text + attach photo" answer (e.g. "I came last year" → last year's photo).
+ * Kept as an antd fileList until checkout uploads it (see StreamlinedRegistration.uploadImageAnswers).
+ */
+const AttachmentUpload = ({ name, bi, t, className = "" }) => (
+  <div className={`rounded-lg border border-dashed border-[#bfc7d2] bg-[#f7f9fb] px-3 pt-2 ${className}`}>
+    <div className="text-[13px] font-bold text-[#3f4850] mb-1">
+      <PaperClipOutlined className="mr-1" />{bi("back.event.form.attachPhoto")}<span className="text-[#ba1a1a] ml-0.5">*</span>
+    </div>
+    <CommonForm.Item name={name} className={fieldItemCls}
+      valuePropName="fileList" getValueFromEvent={(e) => (Array.isArray(e) ? e : e?.fileList)}
+      rules={[{ validator: (_r, v) => ((Array.isArray(v) && v.length) || (typeof v === "string" && v)
+        ? Promise.resolve() : Promise.reject(new Error(bi("back.event.form.attachPhotoRequired")))) }]}>
+      <OnePhotoUpload label={t("general.uploadImg")} />
+    </CommonForm.Item>
+  </div>
+);
+
+/** One picture: the add button disappears once a photo is in (remove it from the preview to change it). */
+const OnePhotoUpload = ({ fileList, onChange, label }) => (
+  <Upload customRequest={dummyRequest} listType="picture-card" maxCount={1} accept="image/png, image/jpeg, image/webp"
+    fileList={fileList} onChange={onChange}>
+    {fileList?.length ? null : <div><UploadOutlined className="mb-1" /><p className="m-0 text-[13px]">{label}</p></div>}
+  </Upload>
+);
+
 const Question = ({ field, index, lang, bi, t }) => {
   const title = lang === "en" ? field.titleEn || field.title : field.title;
   const base = ["applicants", index, "selectionAnswers", field.id];
@@ -50,6 +76,9 @@ const Question = ({ field, index, lang, bi, t }) => {
   const options = [...(field.options || [])].sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
   const fixed = options.filter((o) => o.inputType !== "FREE_TEXT");
   const freeText = options.find((o) => o.inputType === "FREE_TEXT");
+  const photoIds = new Set(options.filter((o) => o.inputType === "FIXED_IMAGE").map((o) => o.id));
+  // Free-text and photo answers need the { selected, ... } shape to hang their extra value on.
+  const objectShape = !!freeText || photoIds.size > 0;
 
   if (field.type === "TEXT") {
     return (
@@ -110,6 +139,17 @@ const Question = ({ field, index, lang, bi, t }) => {
                     }}
                   </CommonForm.Item>
                 )}
+                {photoIds.has(o.id) && (
+                  <CommonForm.Item noStyle shouldUpdate={(p, c) =>
+                    JSON.stringify(p?.applicants?.[index]?.selectionAnswers?.[field.id]?.selected)
+                    !== JSON.stringify(c?.applicants?.[index]?.selectionAnswers?.[field.id]?.selected)}>
+                    {({ getFieldValue }) => {
+                      const sel = getFieldValue([...base, "selected"]) || [];
+                      if (!sel.includes(o.id)) return null;
+                      return <AttachmentUpload name={[...base, "attachments", o.id]} bi={bi} t={t} className="ml-6 mt-1" />;
+                    }}
+                  </CommonForm.Item>
+                )}
               </div>
             ))}
           </Checkbox.Group>
@@ -125,7 +165,7 @@ const Question = ({ field, index, lang, bi, t }) => {
   return (
     <div>
       <Label required={field.required}>{title}</Label>
-      <CommonForm.Item name={freeText ? [...base, "selected"] : base} className={fieldItemCls} rules={requiredRule}>
+      <CommonForm.Item name={objectShape ? [...base, "selected"] : base} className={fieldItemCls} rules={requiredRule}>
         <Select className={selectCls} options={selectOptions} allowClear placeholder={bi("back.event.form.selectOption", { title })}
           getPopupContainer={(n) => n.parentNode} />
       </CommonForm.Item>
@@ -140,6 +180,16 @@ const Question = ({ field, index, lang, bi, t }) => {
                 <Input className={inputCls} placeholder={bi("back.event.form.enterText")} allowClear />
               </CommonForm.Item>
             );
+          }}
+        </CommonForm.Item>
+      )}
+      {photoIds.size > 0 && (
+        <CommonForm.Item noStyle shouldUpdate={(p, c) =>
+          p?.applicants?.[index]?.selectionAnswers?.[field.id]?.selected !== c?.applicants?.[index]?.selectionAnswers?.[field.id]?.selected}>
+          {({ getFieldValue }) => {
+            const sel = getFieldValue([...base, "selected"]);
+            if (!photoIds.has(sel)) return null;
+            return <AttachmentUpload key={sel} name={[...base, "attachments", sel]} bi={bi} t={t} className="mt-2" />;
           }}
         </CommonForm.Item>
       )}

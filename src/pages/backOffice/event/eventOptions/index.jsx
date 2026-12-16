@@ -1,6 +1,6 @@
 ﻿import { Button, Card, Row, Col, Popover } from "antd";
 import CommonForm from "components/commonForm";
-import { CloseOutlined, PlusOutlined } from "@ant-design/icons";
+import { CloseOutlined, PaperClipOutlined, PlusOutlined } from "@ant-design/icons";
 import FloatingLabel from "components/floatingLabel";
 import { useTranslation } from "react-i18next";
 import { useMemo } from "react";
@@ -30,6 +30,7 @@ const EventOptions = ({ form, fieldName = [] }) => {
           {optFields.map(({ key, name }) => {
             const currentOption = options?.[name];
             const isFreeText = currentOption?.inputType === "FREE_TEXT";
+            const needsPhoto = currentOption?.inputType === "FIXED_IMAGE";
 
             return (
               <Card
@@ -54,6 +55,7 @@ const EventOptions = ({ form, fieldName = [] }) => {
                         options={[
                           { label: t("back.event.form.fixedValue"), value: "FIXED" },
                           { label: t("back.event.form.freeText"), value: "FREE_TEXT" },
+                          { label: t("back.event.form.fixedValueImage"), value: "FIXED_IMAGE" },
                         ]}
                         allowClear={false}
                       />
@@ -76,6 +78,11 @@ const EventOptions = ({ form, fieldName = [] }) => {
                       </CommonForm.Item>
                     </Col>
                   </Row>
+                )}
+                {needsPhoto && (
+                  <p className="m-0 -mt-1 mb-1 text-xs text-[#6e6e73]">
+                    <PaperClipOutlined className="mr-1" />{t("back.event.form.attachPhotoHint")}
+                  </p>
                 )}
                 {isFreeText && (
                   <Row gutter={8} align="middle" className="mb-2">
