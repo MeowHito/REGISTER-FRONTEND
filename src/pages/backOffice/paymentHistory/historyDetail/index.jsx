@@ -21,6 +21,7 @@ import { COLOR } from "constants/color";
 import { getPublicUrl } from "utils/fileUtils";
 import useUploadFileHook from "hooks/useUploadFileHook";
 import SingleFileUploadField from "components/singleFileUploadField";
+import { isPdfUrl } from "utils/followUp";
 
 const { Title, Text } = Typography;
 
@@ -33,9 +34,16 @@ const Field = ({ label, children, span = 1 }) => (
 );
 
 /** Section header inside the applicant detail */
-/** Photo a runner attached to a "fixed text + attach photo" answer. */
-const AnswerPhoto = ({ url }) => (
-  <Image src={url} width={56} height={56} className="rounded-md object-cover" />
+/** A runner's reply to the follow-up of the answer they picked: typed/picked text, then attached files. */
+const AnswerFollowUp = ({ value }) => (
+  <>
+    {value.followUpValue && <Text className="text-gray-500! text-sm!">→ {value.followUpValue}</Text>}
+    {(value.attachmentUrls || []).map((url) => (isPdfUrl(url) ? (
+      <a key={url} href={url} target="_blank" rel="noreferrer" className="text-sm">PDF</a>
+    ) : (
+      <Image key={url} src={url} width={56} height={56} className="rounded-md object-cover" />
+    )))}
+  </>
 );
 
 const SectionLabel = ({ children }) => (
@@ -182,7 +190,7 @@ const ApplicantDetail = ({ applicant: a }) => {
                           {v.freeTextValue && (
                             <Text className="text-gray-500! text-sm!">{v.freeTextValue}</Text>
                           )}
-                          {v.attachmentUrl && <AnswerPhoto url={v.attachmentUrl} />}
+                          <AnswerFollowUp value={v} />
                         </span>
                       );
                     })}
@@ -196,7 +204,7 @@ const ApplicantDetail = ({ applicant: a }) => {
                     {entry.value.freeTextValue && (
                       <Text className="text-gray-500! text-sm!">{entry.value.freeTextValue}</Text>
                     )}
-                    {entry.value.attachmentUrl && <AnswerPhoto url={entry.value.attachmentUrl} />}
+                    <AnswerFollowUp value={entry.value} />
                   </span>
                 );
               } else {

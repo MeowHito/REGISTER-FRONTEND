@@ -10,11 +10,12 @@ import {
     HomeOutlined,
     CarOutlined,
     HistoryOutlined,
+    FilePdfOutlined,
 } from '@ant-design/icons';
 import PhoneInput from 'components/phoneInput';
 import { Rate, Image as AntImage } from 'antd';
 import CommonForm from "components/commonForm";
-import { isPhotoOption } from "utils/answerPhoto";
+import { followUpOf, isPdfUrl } from "utils/followUp";
 import AddOnList from "components/addOnList";
 import { AlertSuccess, AlertError, AlertConfirm, AlertClosed } from 'components/alert';
 import backOfficeServices from "services/backoffice.services";
@@ -66,36 +67,52 @@ const QuestionCard = ({ index, label, required, children }) => (
     </div>
 );
 
-/** Photos runners attached to "fixed text + attach photo" answers: { [questionId]: { [optionId]: url } }. */
-const attachmentsOf = (answers) => {
+/** Runners' follow-up replies: { [questionId]: { [optionId]: { attachmentUrls, followUpValue } } }. */
+const followUpsOf = (answers) => {
     const out = {};
     (answers || []).forEach(({ question, value }) => {
         if (!question?.id) return;
         [].concat(value ?? []).forEach((v) => {
-            if (v?.id && v.attachmentUrl) (out[question.id] = out[question.id] || {})[v.id] = v.attachmentUrl;
+            if (!v?.id || !(v.attachmentUrls?.length || v.followUpValue)) return;
+            (out[question.id] = out[question.id] || {})[v.id] = {
+                ...(v.attachmentUrls?.length ? { attachmentUrls: v.attachmentUrls } : {}),
+                ...(v.followUpValue ? { followUpValue: v.followUpValue } : {}),
+            };
         });
     });
     return out;
 };
 
-const AttachedPhotos = ({ photos, options, label, lang }) => {
-    const entries = Object.entries(photos || {});
+/** Attached files (image thumbnails, PDFs as links) and typed/picked follow-up text under a question. */
+const FollowUpReplies = ({ replies, options, label, lang }) => {
+    const entries = Object.entries(replies || {});
     if (!entries.length) return null;
     return (
-        <div className="mt-3">
-            <div className="text-xs text-gray-500 mb-1">{label}</div>
-            <div className="flex flex-wrap gap-3">
-                {entries.map(([optId, url]) => {
-                    const opt = (options || []).find((o) => o.id === optId);
-                    const optLabel = opt ? (lang === 'en' ? opt.valueEn || opt.value : opt.value) : '';
-                    return (
-                        <div key={optId} className="flex flex-col items-start gap-1">
-                            <AntImage src={url} width={96} height={96} className="rounded-lg object-cover" />
-                            {optLabel && <span className="text-xs text-gray-600">{optLabel}</span>}
+        <div className="mt-3 flex flex-col gap-2">
+            {entries.map(([optId, r]) => {
+                const opt = (options || []).find((o) => o.id === optId);
+                const optLabel = opt ? (lang === 'en' ? opt.valueEn || opt.value : opt.value) : '';
+                return (
+                    <div key={optId}>
+                        <div className="text-xs text-gray-500 mb-1">
+                            {optLabel}{r.followUpValue ? <span className="text-gray-800"> → {r.followUpValue}</span> : null}
+                            {r.attachmentUrls?.length ? ` · ${label}` : null}
                         </div>
-                    );
-                })}
-            </div>
+                        {r.attachmentUrls?.length ? (
+                            <div className="flex flex-wrap gap-3">
+                                {r.attachmentUrls.map((url) => (isPdfUrl(url) ? (
+                                    <a key={url} href={url} target="_blank" rel="noreferrer"
+                                        className="w-24 h-24 rounded-lg border border-gray-200 flex flex-col items-center justify-center text-xs text-gray-600">
+                                        <FilePdfOutlined className="text-2xl text-red-500 mb-1" />PDF
+                                    </a>
+                                ) : (
+                                    <AntImage key={url} src={url} width={96} height={96} className="rounded-lg object-cover" />
+                                )))}
+                            </div>
+                        ) : null}
+                    </div>
+                );
+            })}
         </div>
     );
 };
@@ -138,7 +155,7 @@ const Participant = ({ isEditable, data, open, onCancel, refetch, mode, national
     const edits = [...(participantData?.manualEdits || [])].reverse();
     const fieldLabel = (key) => t(`back.event.participant.form.${EDIT_FIELD_LABEL[key] || key}`);
     const fmtEditTime = (v) => (v ? dayjs(v).format(`${SYS_DATE_FORMAT} HH:mm`) : '-');
-    const savedPhotos = useMemo(() => attachmentsOf(participantData?.selectionAnswers), [participantData]);
+    const savedFollowUps = useMemo(() => followUpsOf(participantData?.selectionAnswers), [participantData]);
 
     useEffect(() => {
         if (participantData && open) {
@@ -171,7 +188,7 @@ const Participant = ({ isEditable, data, open, onCancel, refetch, mode, national
                         freeText: value.freeTextValue || '',
                     };
                 } else if (value?.id) {
-                    const hasFreeText = (field.options || []).some(o => o.inputType === 'FREE_TEXT' || isPhotoOption(o));
+                    const hasFreeText = (field.options || []).some(o => o.inputType === 'FREE_TEXT' || followUpOf(o));
                     if (hasFreeText) {
                         formSelectionAnswers[question.id] = { selected: value.id };
                     } else {
@@ -268,9 +285,8 @@ const Participant = ({ isEditable, data, open, onCancel, refetch, mode, national
                             const formatOption = (optId) => {
                                 const opt = field.options?.find(o => o.id === optId);
                                 if (!opt) return null;
-                                // Staff can't change a runner's photo here: keep it while the answer stays picked.
-                                const attachmentUrl = savedPhotos[field.id]?.[opt.id];
-                                return { id: opt.id, value: opt.value, valueEn: opt.valueEn, inputType: opt.inputType, ...(attachmentUrl ? { attachmentUrl } : {}) };
+                                // Staff can't change a runner's follow-up reply here: keep it while the answer stays picked.
+                                return { id: opt.id, value: opt.value, valueEn: opt.valueEn, inputType: opt.inputType, ...(savedFollowUps[field.id]?.[opt.id] || {}) };
                             };
 
                             if (typeof answerRaw === 'object' && answerRaw?.selected !== undefined) {
@@ -860,9 +876,9 @@ const Participant = ({ isEditable, data, open, onCancel, refetch, mode, national
                                             : [];
                                         const fixedOptions = (field.options || []).filter(o => o.inputType !== 'FREE_TEXT');
                                         const freeTextOption = (field.options || []).find(o => o.inputType === 'FREE_TEXT');
-                                        const hasPhotoOption = (field.options || []).some(isPhotoOption);
+                                        const hasPhotoOption = (field.options || []).some(o => followUpOf(o));
                                         const photos = (
-                                            <AttachedPhotos photos={savedPhotos[field.id]} options={field.options}
+                                            <FollowUpReplies replies={savedFollowUps[field.id]} options={field.options}
                                                 label={t("back.event.form.attachedPhoto")} lang={currentLang} />
                                         );
                                         const selectOptions = fixedOptions.map(o => ({

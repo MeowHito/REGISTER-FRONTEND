@@ -346,7 +346,7 @@ const EventForm = ({ isEditable, eventId, refetch, mode, setMode }) => {
                 position: fieldIndex,
                 sectionId: field.sectionId || null,
                 options: ["SINGLE", "MULTIPLE"].includes(field.type)
-                    ? (field.options || []).map((opt, optIndex) => ({ ...opt, position: optIndex }))
+                    ? (field.options || []).map((opt, optIndex) => ({ ...opt, position: optIndex, followUp: opt.inputType === 'FREE_TEXT' ? null : opt.followUp }))
                     : [],
             })),
 
@@ -378,7 +378,7 @@ const EventForm = ({ isEditable, eventId, refetch, mode, setMode }) => {
                         ...field,
                         position: fieldIndex,
                         options: ["SINGLE", "MULTIPLE"].includes(field.type)
-                            ? (field.options || []).map((opt, optIndex) => ({ ...opt, position: optIndex }))
+                            ? (field.options || []).map((opt, optIndex) => ({ ...opt, position: optIndex, followUp: opt.inputType === 'FREE_TEXT' ? null : opt.followUp }))
                             : [],
                     })),
 

@@ -1,5 +1,5 @@
 import dayjs from "dayjs";
-import { isPhotoOption } from "utils/answerPhoto";
+import { followUpOf } from "utils/followUp";
 
 /**
  * Race age under the event's `ageCalcMethod`, the same rule the backend stores on the order
@@ -105,12 +105,18 @@ export const finalizeApplicants = (rawApplicants, event, t) => {
         if (typeof answerRaw === "object" && answerRaw?.selected !== undefined) {
           const selectedRaw = answerRaw.selected;
           const freeTextValues = answerRaw.freeTextValues || {};
-          const attachments = answerRaw.attachments || {};
-          // Photo answers were uploaded at checkout, so a picked one carries its URL as a string.
-          const withPhoto = (opt) =>
-            isPhotoOption(opt) && typeof attachments[opt.id] === "string" && attachments[opt.id]
-              ? { ...opt, attachmentUrl: attachments[opt.id] }
-              : opt;
+          const replies = answerRaw.followUps || {};
+          // The picked answer's follow-up reply: file URLs (uploaded at checkout) or the typed/picked text.
+          const withFollowUp = (opt) => {
+            const fu = followUpOf(field.options.find((o) => o.id === opt?.id));
+            const reply = opt && replies[opt.id];
+            if (!fu || !reply) return opt;
+            if (fu.type === "FILE") {
+              const urls = Array.isArray(reply) ? reply.filter((u) => typeof u === "string" && u) : [];
+              return urls.length ? { ...opt, attachmentUrls: urls } : opt;
+            }
+            return typeof reply === "string" ? { ...opt, followUpValue: reply } : opt;
+          };
 
           if (Array.isArray(selectedRaw)) {
             const value = selectedRaw
@@ -120,7 +126,7 @@ export const finalizeApplicants = (rawApplicants, event, t) => {
                 if (opt.inputType === "FREE_TEXT" && freeTextValues[optId]) {
                   return { ...opt, freeTextValue: freeTextValues[optId] };
                 }
-                return withPhoto(opt);
+                return withFollowUp(opt);
               })
               .filter(Boolean);
             return { question, value };
@@ -133,7 +139,7 @@ export const finalizeApplicants = (rawApplicants, event, t) => {
               value: { ...selectedOpt, freeTextValue: answerRaw.freeText },
             };
           }
-          return { question, value: withPhoto(selectedOpt) };
+          return { question, value: withFollowUp(selectedOpt) };
         }
 
         let value;

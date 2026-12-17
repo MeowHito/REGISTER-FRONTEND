@@ -38,7 +38,7 @@ import { resolveFieldConfig } from "./fieldConfig";
 import { buildNationalityOptions } from "./nationality";
 import { onUploadFile } from "hooks/onUploadFile";
 import { getPublicUrl } from "utils/fileUtils";
-import { isPhotoOption } from "utils/answerPhoto";
+import { followUpOf } from "utils/followUp";
 import { DEFAULT_PHONE_COUNTRY_CODE } from "constants/phoneCountryCodes";
 import { centerNotice } from "./notice";
 import { saveDraft, loadDraft } from "./draftStore";
@@ -495,7 +495,7 @@ const StreamlinedRegistration = () => {
     }
   };
 
-  // Picture answers (IMAGE questions and "fixed text + attach photo" choices) are uploaded here,
+  // Picture answers (IMAGE questions and FILE follow-ups of a picked answer) are uploaded here,
   // once, and stored as their public URL.
   const uploadPicture = async (fileList) => {
     const key = await onUploadFile({ prefix: QUESTIONNAIRE_PREFIX, isPublic: true, fileList });
@@ -508,18 +508,31 @@ const StreamlinedRegistration = () => {
     for (const a of applicants) {
       const answers = { ...(a.selectionAnswers || {}) };
       for (const q of questionsFor(event, a.eventTypeId)) {
-        const photoIds = new Set((q.options || []).filter(isPhotoOption).map((o) => o.id));
-        if (photoIds.size && answers[q.id] && typeof answers[q.id] === "object" && answers[q.id].attachments) {
+        const followUps = new Map((q.options || []).map((o) => [o.id, followUpOf(o)]).filter(([, fu]) => fu));
+        if (followUps.size && answers[q.id] && typeof answers[q.id] === "object" && answers[q.id].followUps) {
           const raw = answers[q.id];
           const picked = new Set([].concat(raw.selected ?? []));
-          const attachments = {};
-          for (const [optId, v] of Object.entries(raw.attachments)) {
-            // photos of answers the runner un-picked are dropped
-            if (!photoIds.has(optId) || !picked.has(optId)) continue;
-            if (typeof v === "string" && v) attachments[optId] = v; // already uploaded
-            else if (Array.isArray(v) && v.length) attachments[optId] = await uploadPicture(v);
+          const replies = {};
+          for (const [optId, v] of Object.entries(raw.followUps)) {
+            const fu = followUps.get(optId);
+            // replies to answers the runner un-picked are dropped
+            if (!fu || !picked.has(optId)) continue;
+            if (fu.type === "FILE") {
+              const urls = [];
+              for (const f of Array.isArray(v) ? v : []) {
+                if (typeof f === "string") { urls.push(f); continue; } // already uploaded
+                try {
+                  urls.push(await uploadPicture([f]));
+                } catch {
+                  throw new Error(t("back.event.form.fileUploadFailed", { name: f?.name || f?.originFileObj?.name || "" }));
+                }
+              }
+              if (urls.length) replies[optId] = urls;
+            } else if (typeof v === "string" && v.trim()) {
+              replies[optId] = v.trim();
+            }
           }
-          answers[q.id] = { ...raw, attachments };
+          answers[q.id] = { ...raw, followUps: replies };
           continue;
         }
         if (q.type !== "IMAGE") continue;

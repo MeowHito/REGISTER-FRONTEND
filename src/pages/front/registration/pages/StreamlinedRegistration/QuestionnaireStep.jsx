@@ -9,7 +9,7 @@ import { getPublicUrl } from "utils/fileUtils";
 import { inputCls, selectCls, fieldItemCls } from "./theme";
 import useBilingual from "./useBilingual";
 import { questionsFor } from "./questionnaire";
-import { isPhotoOption, PHOTO_REQUIRED } from "utils/answerPhoto";
+import { acceptedLabel, acceptedTypes, followUpOf, isAcceptedFile } from "utils/followUp";
 
 /** Questions grouped under their sponsor section (sections first, plain questions last). */
 const groupBySection = (event, questions) => {
@@ -43,34 +43,117 @@ const SectionLogo = ({ section }) => {
   return <img src={url} alt={section.title} className="h-12 max-w-[160px] object-contain" />;
 };
 
+export const MAX_FILE_MB = 10;
+const mb = (bytes) => (bytes / 1024 / 1024).toFixed(1);
+
 /**
- * Photo for a "fixed text + attach photo" answer (e.g. "I came last year" → last year's photo).
- * Kept as an antd fileList until checkout uploads it (see StreamlinedRegistration.uploadImageAnswers).
+ * Files for a FILE follow-up. Each picked file is checked at once (type, size, how many) and a
+ * refused one never enters the list; the reason is shown right under the box.
+ * The add button disappears once the organizer's limit is reached.
  */
-const AttachmentUpload = ({ name, required, bi, t, className = "" }) => (
-  <div className={`rounded-lg border border-dashed border-[#bfc7d2] bg-[#f7f9fb] px-3 pt-2 ${className}`}>
+const FilesUpload = ({ fileList, onChange, max, fu, bi, label }) => {
+  const [refused, setRefused] = React.useState([]);
+  const allowed = acceptedTypes(fu);
+  const types = acceptedLabel(fu);
+  const reasonFor = (file, batch) => {
+    if (!isAcceptedFile(file, fu)) return bi("back.event.form.fileTypeInvalid", { name: file.name, types });
+    if (file.size > MAX_FILE_MB * 1024 * 1024) {
+      return bi("back.event.form.fileTooLarge", { name: file.name, size: mb(file.size), max: MAX_FILE_MB });
+    }
+    const okBefore = batch.slice(0, batch.indexOf(file)).filter((f) => !f.__refused).length;
+    if ((fileList?.length || 0) + okBefore >= max) return bi("back.event.form.fileTooMany", { name: file.name, max });
+    return null;
+  };
+  return (
+    <>
+      <Upload customRequest={dummyRequest} listType="picture-card" multiple={max > 1}
+        accept={allowed.join(",")} fileList={fileList}
+        beforeUpload={(file, batch) => {
+          if (batch.indexOf(file) === 0) setRefused([]);
+          const reason = reasonFor(file, batch);
+          if (!reason) return true;
+          file.__refused = true;
+          setRefused((r) => [...r, reason]);
+          return Upload.LIST_IGNORE;
+        }}
+        onChange={(e) => { if (e.file?.status === "removed") setRefused([]); onChange?.(e); }}>
+        {(fileList?.length || 0) >= max ? null : <div><UploadOutlined className="mb-1" /><p className="m-0 text-[13px]">{label}</p></div>}
+      </Upload>
+      {refused.map((r, i) => <p key={i} className="m-0 mb-1 text-[13px] text-[#ba1a1a]">{r}</p>)}
+    </>
+  );
+};
+
+/**
+ * What a picked answer asks next (organizer's option.followUp): attach files, type a detail or pick
+ * from a list. Files stay an antd fileList until checkout uploads them (StreamlinedRegistration.uploadImageAnswers).
+ */
+const FollowUpField = ({ fu, name, lang, bi, t, className = "" }) => {
+  const custom = lang === "en" ? fu.labelEn || fu.label : fu.label;
+  const fallback = { FILE: "back.event.form.followUpFile", TEXT: "back.event.form.followUpDefaultText",
+    CHOICE: "back.event.form.followUpDefaultChoice" }[fu.type];
+  const required = !!fu.required;
+  const head = (
     <div className="text-[13px] font-bold text-[#3f4850] mb-1">
-      <PaperClipOutlined className="mr-1" />{bi("back.event.form.attachPhoto")}
+      {fu.type === "FILE" && <PaperClipOutlined className="mr-1" />}{custom || bi(fallback)}
       {required
         ? <span className="text-[#ba1a1a] ml-0.5">*</span>
         : <span className="font-normal text-[#6f7882] ml-1">{bi("back.event.form.attachPhotoOptional")}</span>}
     </div>
-    <CommonForm.Item name={name} className={fieldItemCls}
-      valuePropName="fileList" getValueFromEvent={(e) => (Array.isArray(e) ? e : e?.fileList)}
-      rules={required ? [{ validator: (_r, v) => ((Array.isArray(v) && v.length) || (typeof v === "string" && v)
-        ? Promise.resolve() : Promise.reject(new Error(bi("back.event.form.attachPhotoRequired")))) }] : []}>
-      <OnePhotoUpload label={t("general.uploadImg")} />
-    </CommonForm.Item>
-  </div>
-);
+  );
+  const answerRule = required
+    ? [{ required: true, whitespace: true, message: bi("back.event.form.followUpAnswerRequired", { label: custom || bi(fallback) }) }]
+    : [];
 
-/** One picture: the add button disappears once a photo is in (remove it from the preview to change it). */
-const OnePhotoUpload = ({ fileList, onChange, label }) => (
-  <Upload customRequest={dummyRequest} listType="picture-card" maxCount={1} accept="image/png, image/jpeg, image/webp"
-    fileList={fileList} onChange={onChange}>
-    {fileList?.length ? null : <div><UploadOutlined className="mb-1" /><p className="m-0 text-[13px]">{label}</p></div>}
-  </Upload>
-);
+  let input;
+  if (fu.type === "FILE") {
+    const max = fu.maxFiles || 1;
+    const types = acceptedLabel(fu);
+    input = (
+      <>
+        <p className="m-0 mb-1 text-xs text-[#6f7882]">{bi("back.event.form.fileHint", { max, types, size: MAX_FILE_MB })}</p>
+        <CommonForm.Item name={name} className={fieldItemCls}
+          valuePropName="fileList" getValueFromEvent={(e) => (Array.isArray(e) ? e : e?.fileList)}
+          rules={[{ validator: (_r, v) => {
+            // Backstop (e.g. files restored from a saved draft); new picks are checked in FilesUpload.
+            const list = Array.isArray(v) ? v : [];
+            if (required && !list.length) return Promise.reject(new Error(bi("back.event.form.fileRequired")));
+            if (list.length > max) return Promise.reject(new Error(bi("back.event.form.fileMax", { max })));
+            for (const f of list.map((x) => x?.originFileObj).filter(Boolean)) {
+              if (!isAcceptedFile(f, fu)) return Promise.reject(new Error(bi("back.event.form.fileTypeInvalid", { name: f.name, types })));
+              if (f.size > MAX_FILE_MB * 1024 * 1024) {
+                return Promise.reject(new Error(bi("back.event.form.fileTooLarge", { name: f.name, size: mb(f.size), max: MAX_FILE_MB })));
+              }
+            }
+            return Promise.resolve();
+          } }]}>
+          <FilesUpload max={max} fu={fu} bi={bi} label={t("general.uploadImg")} />
+        </CommonForm.Item>
+      </>
+    );
+  } else if (fu.type === "TEXT") {
+    input = (
+      <CommonForm.Item name={name} className={fieldItemCls} rules={answerRule}>
+        <Input className={inputCls} allowClear />
+      </CommonForm.Item>
+    );
+  } else {
+    const choices = (fu.choices || []).filter((c) => c?.value)
+      .map((c) => ({ value: c.value, label: lang === "en" ? c.valueEn || c.value : c.value }));
+    input = (
+      <CommonForm.Item name={name} className={fieldItemCls} rules={answerRule}>
+        <Select className={selectCls} options={choices} allowClear placeholder={custom || bi(fallback)}
+          getPopupContainer={(n) => n.parentNode} />
+      </CommonForm.Item>
+    );
+  }
+  return (
+    <div className={`rounded-lg border border-dashed border-[#bfc7d2] bg-[#f7f9fb] px-3 pt-2 ${className}`}>
+      {head}
+      {input}
+    </div>
+  );
+};
 
 const Question = ({ field, index, lang, bi, t }) => {
   const title = lang === "en" ? field.titleEn || field.title : field.title;
@@ -80,10 +163,9 @@ const Question = ({ field, index, lang, bi, t }) => {
   const options = [...(field.options || [])].sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
   const fixed = options.filter((o) => o.inputType !== "FREE_TEXT");
   const freeText = options.find((o) => o.inputType === "FREE_TEXT");
-  const photoIds = new Set(options.filter(isPhotoOption).map((o) => o.id));
-  const photoRequired = (id) => options.some((o) => o.id === id && o.inputType === PHOTO_REQUIRED);
-  // Free-text and photo answers need the { selected, ... } shape to hang their extra value on.
-  const objectShape = !!freeText || photoIds.size > 0;
+  const followUps = new Map(options.map((o) => [o.id, followUpOf(o)]).filter(([, fu]) => fu));
+  // Free-text and follow-up answers need the { selected, ... } shape to hang their extra value on.
+  const objectShape = !!freeText || followUps.size > 0;
 
   if (field.type === "TEXT") {
     return (
@@ -144,14 +226,15 @@ const Question = ({ field, index, lang, bi, t }) => {
                     }}
                   </CommonForm.Item>
                 )}
-                {photoIds.has(o.id) && (
+                {followUps.has(o.id) && (
                   <CommonForm.Item noStyle shouldUpdate={(p, c) =>
                     JSON.stringify(p?.applicants?.[index]?.selectionAnswers?.[field.id]?.selected)
                     !== JSON.stringify(c?.applicants?.[index]?.selectionAnswers?.[field.id]?.selected)}>
                     {({ getFieldValue }) => {
                       const sel = getFieldValue([...base, "selected"]) || [];
                       if (!sel.includes(o.id)) return null;
-                      return <AttachmentUpload name={[...base, "attachments", o.id]} required={photoRequired(o.id)} bi={bi} t={t} className="ml-6 mt-1" />;
+                      return <FollowUpField fu={followUps.get(o.id)} name={[...base, "followUps", o.id]}
+                        lang={lang} bi={bi} t={t} className="ml-6 mt-1" />;
                     }}
                   </CommonForm.Item>
                 )}
@@ -188,13 +271,14 @@ const Question = ({ field, index, lang, bi, t }) => {
           }}
         </CommonForm.Item>
       )}
-      {photoIds.size > 0 && (
+      {followUps.size > 0 && (
         <CommonForm.Item noStyle shouldUpdate={(p, c) =>
           p?.applicants?.[index]?.selectionAnswers?.[field.id]?.selected !== c?.applicants?.[index]?.selectionAnswers?.[field.id]?.selected}>
           {({ getFieldValue }) => {
             const sel = getFieldValue([...base, "selected"]);
-            if (!photoIds.has(sel)) return null;
-            return <AttachmentUpload key={sel} name={[...base, "attachments", sel]} required={photoRequired(sel)} bi={bi} t={t} className="mt-2" />;
+            if (!followUps.has(sel)) return null;
+            return <FollowUpField key={sel} fu={followUps.get(sel)} name={[...base, "followUps", sel]}
+              lang={lang} bi={bi} t={t} className="mt-2" />;
           }}
         </CommonForm.Item>
       )}
